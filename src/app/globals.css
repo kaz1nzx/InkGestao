@@ -7,6 +7,15 @@
   - Cor só onde tem significado: verde pago/confirmado, amarelo aguardando, vermelho erro.
   - Títulos em gótica de letreiro (Grenze Gotisch); texto e números em Atkinson Hyperlegible Next.
 */
+/* Só o algarismo 0, sem o corte no meio da Atkinson (desenho da Figtree, licença OFL). */
+@font-face {
+  font-family: "Zero";
+  src: url("./fonts/zero.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+30;
+}
+
 :root {
   --ink-preto: #000000; /* barra lateral, faixas */
   --ink-fundo: #0f0f0f;
@@ -52,9 +61,9 @@
   /* raio hierárquico: 4px controles, 10px blocos */
   --radius-card: 10px;
 
-  --font-sans: var(--font-atkinson);
-  --font-mono: var(--font-atkinson);
-  --font-display: var(--font-atkinson);
+  --font-sans: "Zero", var(--font-atkinson);
+  --font-mono: "Zero", var(--font-atkinson);
+  --font-display: "Zero", var(--font-atkinson);
   --font-letreiro: var(--font-grenze);
 
   /* Escala maior que o padrão: nada abaixo de ~15px. */
@@ -139,7 +148,7 @@ body {
 /* Título dentro do sistema: a mesma letra do texto, em negrito, para ler sem esforço.
    A gótica fica para a landing e a tela de entrada. */
 @utility titulo-app {
-  font-family: var(--font-atkinson);
+  font-family: "Zero", var(--font-atkinson);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
