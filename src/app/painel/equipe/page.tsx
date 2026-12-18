@@ -31,7 +31,8 @@ function CamposProfissional({ p }: { p?: Tables<"profissionais"> }) {
           label="Comissão do tatuador"
           name="comissao_percentual"
           inputMode="decimal"
-          defaultValue={p?.comissao_percentual ?? 0}
+          defaultValue={p?.comissao_percentual || undefined}
+          placeholder="0"
           dica="Percentual sobre o que o cliente pagou nas sessões dele."
         />
         <fieldset>

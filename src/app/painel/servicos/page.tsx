@@ -24,7 +24,7 @@ function CamposServico({ s }: { s?: Tables<"servicos"> }) {
       <Campo label="Nome do serviço" name="nome" required defaultValue={s?.nome} placeholder="Ex.: Fine line pequena" />
       <Grade>
         <CampoMoeda label="Preço base" name="preco" defaultValue={s?.preco} />
-        <Campo label="Duração (minutos)" name="duracao_minutos" type="number" min={5} step="5" defaultValue={s?.duracao_minutos ?? 60} />
+        <Campo label="Duração (minutos)" name="duracao_minutos" type="number" min={5} step="5" defaultValue={s?.duracao_minutos} placeholder="60" />
       </Grade>
       <AreaTexto label="Descrição" name="descricao" opcional rows={2} defaultValue={s?.descricao} />
       {s && <Caixa label="Disponível para agendar" name="ativo" defaultChecked={s.ativo} />}

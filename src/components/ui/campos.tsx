@@ -54,7 +54,7 @@ export function Campo({
 
 /** Valor em R$: texto com teclado numérico, aceita vírgula. */
 export function CampoMoeda(props: Base & { defaultValue?: number | null; required?: boolean }) {
-  const v = props.defaultValue != null ? String(props.defaultValue).replace(".", ",") : undefined;
+  const v = props.defaultValue ? String(props.defaultValue).replace(".", ",") : undefined;
   return (
     <label className={`block ${props.className ?? ""}`}>
       <Rotulo label={props.label} opcional={props.opcional} />

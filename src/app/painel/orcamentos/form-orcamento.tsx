@@ -61,7 +61,8 @@ export function FormOrcamento({
           name="sessoes_estimadas"
           type="number"
           min={1}
-          defaultValue={o?.sessoes_estimadas ?? 1}
+          defaultValue={o?.sessoes_estimadas}
+          placeholder="1"
           dica="Projetos grandes ou fechamentos levam várias sessões."
         />
         <Campo label="Válido até" name="validade" type="date" opcional defaultValue={o?.validade} dica="Se vazio, vale por 15 dias." />

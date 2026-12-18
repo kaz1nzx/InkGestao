@@ -38,7 +38,7 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
   const longo = (d: string) => formatarDiaLongo(`${d}T12:00:00Z`);
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
+    <div className="grid gap-6">
       <div>
         <p className="mb-3 text-suave">
           <span className="lg:hidden">O número embaixo do dia mostra quantas sessões ele tem. Toque num dia para ver os horários.</span>
@@ -68,7 +68,7 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
               return (
                 <li
                   key={d}
-                  className={`relative flex min-h-[4.25rem] flex-col items-center p-1.5 lg:min-h-36 lg:items-stretch lg:p-2 ${
+                  className={`relative flex min-h-[5.5rem] flex-col items-center p-1.5 lg:min-h-44 lg:items-stretch lg:p-2 ${
                     ehSel ? "bg-superficie-2" : noMes ? "bg-superficie" : "bg-fundo"
                   }`}
                 >
@@ -150,7 +150,7 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
           </p>
 
           {doDia.length > 0 && (
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
               {doDia.map((s) => {
                 const cor = s.profissional_cor ?? "#f2f2f2";
                 const apagada = s.status === "cancelado" || s.status === "faltou";
@@ -184,11 +184,11 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
             </ul>
           )}
 
-          <div className="mt-5 flex flex-col gap-2">
-            <Link href={`/painel/agenda/nova?data=${selecionado}`} className="btn-secondary w-full">
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            <Link href={`/painel/agenda/nova?data=${selecionado}`} className="btn-secondary w-full sm:w-auto">
               <Plus className="size-5" /> Marcar sessão neste dia
             </Link>
-            <Link href={linkSemana} className="btn-ghost w-full">
+            <Link href={linkSemana} className="btn-ghost w-full sm:w-auto">
               Ver a semana em horários
             </Link>
           </div>

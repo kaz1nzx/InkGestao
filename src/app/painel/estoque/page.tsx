@@ -31,11 +31,11 @@ function CamposProduto({ p }: { p?: Tables<"produtos"> }) {
           defaultValue={p?.categoria ?? "agulhas"}
           opcoes={Object.entries(CATEGORIAS_PRODUTO).map(([valor, rotulo]) => ({ valor, rotulo }))}
         />
-        <Campo label="Unidade" name="unidade" defaultValue={p?.unidade ?? "un"} placeholder="un, cx, ml" />
+        <Campo label="Unidade" name="unidade" defaultValue={p?.unidade} placeholder="un, cx, ml" />
       </Grade>
       <Grade colunas={p ? 2 : 3}>
-        {!p && <Campo label="Quantidade atual" name="quantidade" inputMode="decimal" defaultValue={0} />}
-        <Campo label="Estoque mínimo" name="estoque_minimo" inputMode="decimal" defaultValue={p?.estoque_minimo ?? 0} dica="Abaixo disso, avisa para repor." />
+        {!p && <Campo label="Quantidade atual" name="quantidade" inputMode="decimal" placeholder="0" />}
+        <Campo label="Estoque mínimo" name="estoque_minimo" inputMode="decimal" defaultValue={p?.estoque_minimo || undefined} placeholder="0" dica="Abaixo disso, avisa para repor." />
         <CampoMoeda label="Custo unitário" name="custo_unitario" defaultValue={p?.custo_unitario} />
       </Grade>
     </>

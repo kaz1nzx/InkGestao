@@ -39,7 +39,7 @@ export function FormSessao({
   // Ao escolher um serviço, preço e duração vêm preenchidos (podem ser ajustados).
   // A key força o React a remontar os campos com os novos valores padrão.
   const [padrao, setPadrao] = useState({
-    duracao: valores.duracao ?? 60,
+    duracao: valores.duracao,
     valor_total: valores.valor_total ?? null,
     versao: 0,
   });
@@ -109,8 +109,8 @@ export function FormSessao({
           type="number"
           min={15}
           step="15"
-          required
           defaultValue={padrao.duracao}
+          placeholder="60"
         />
       </Grade>
 
