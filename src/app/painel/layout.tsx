@@ -9,7 +9,7 @@ import { BarraInferior, MenuLateral } from "@/components/app/navegacao";
 export default function PainelLayout({ children }: LayoutProps<"/painel">) {
   return (
     <MolduraPainel>
-      <aside className="hidden border-r print:!hidden border-borda bg-preto lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <aside className="hidden border-r print:!hidden border-borda bg-preto lg:sticky lg:top-0 lg:z-40 lg:flex lg:h-screen lg:flex-col">
         <div className="px-6 pt-6 pb-7 group-data-[recolhido]/menu:flex group-data-[recolhido]/menu:justify-center group-data-[recolhido]/menu:px-0">
           <Logo href="/painel" altura={26} className="group-data-[recolhido]/menu:hidden" />
           {/* recolhido: só o símbolo, para a marca continuar à vista */}
@@ -30,8 +30,8 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
               <span className="group-data-[recolhido]/menu:sr-only">Sair da conta</span>
             </button>
           </form>
-          <BotaoRecolher />
         </nav>
+        <BotaoRecolher />
       </aside>
 
       <header className="sticky top-0 z-30 flex h-14 print:hidden items-center justify-between border-b border-borda bg-fundo/90 px-4 backdrop-blur-md lg:hidden">

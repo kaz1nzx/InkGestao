@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const CHAVE = "inkgestao:menu-recolhido";
 const EVENTO = "inkgestao:menu";
@@ -49,17 +49,18 @@ export function MolduraPainel({ children }: { children: ReactNode }) {
 
 export function BotaoRecolher() {
   const recolhido = useRecolhido();
-  const I = recolhido ? PanelLeftOpen : PanelLeftClose;
+  const I = recolhido ? ChevronRight : ChevronLeft;
   const rotulo = recolhido ? "Abrir menu" : "Recolher menu";
   return (
     <button
       type="button"
       onClick={() => gravar(!recolhido)}
       title={rotulo}
-      className="flex w-full items-center gap-3 rounded-[4px] px-3 py-2.5 text-base text-suave group-data-[recolhido]/menu:justify-center hover:bg-superficie/60 hover:text-texto"
+      aria-label={rotulo}
+      // na borda do menu, na metade da altura da tela: aparece sem precisar rolar
+      className="absolute top-1/2 -right-4 z-40 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-borda bg-superficie-2 text-texto shadow-lg hover:border-tinta"
     >
-      <I className="size-5 shrink-0" strokeWidth={1.75} />
-      <span className="group-data-[recolhido]/menu:sr-only">{rotulo}</span>
+      <I className="size-5" />
     </button>
   );
 }
