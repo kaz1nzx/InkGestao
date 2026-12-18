@@ -297,8 +297,33 @@ export type Database = {
           FK<"pagamentos_agendamento_id_tatuador_id_fkey", ["agendamento_id", "tatuador_id"], "agendamentos">,
         ]
       }
+      cobrancas: {
+        Row: {
+          asaas_payment_id: string | null
+          conta_id: string
+          criado_em: string
+          id: string
+          paga_em: string | null
+          plano: Database["public"]["Enums"]["plano"]
+          status: "pendente" | "paga" | "estornada"
+          valor: number
+        }
+        Insert: {
+          asaas_payment_id?: string | null
+          conta_id: string
+          criado_em?: string
+          id?: string
+          paga_em?: string | null
+          plano: Database["public"]["Enums"]["plano"]
+          status?: "pendente" | "paga" | "estornada"
+          valor: number
+        }
+        Update: Partial<Database["public"]["Tables"]["cobrancas"]["Insert"]>
+        Relationships: []
+      }
       perfis: {
         Row: {
+          asaas_customer_id: string | null
           created_at: string
           id: string
           meta_mensal: number | null
@@ -308,6 +333,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          asaas_customer_id?: string | null
           created_at?: string
           id: string
           meta_mensal?: number | null
@@ -478,7 +504,11 @@ export type Database = {
           status: "ativa" | "cancelada" | "devolvida"
           cancelada_em: string | null
           criado_em: string
+          origem: "manual" | "asaas"
+          asaas_payment_id: string | null
         }[] }
+      confirmar_cobranca: { Args: { p_asaas_id: string; p_valor: number }; Returns: string | null }
+      estornar_cobranca: { Args: { p_asaas_id: string }; Returns: undefined }
       eh_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       clientes_sem_retorno: {
         Args: { p_dias?: number }

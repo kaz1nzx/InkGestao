@@ -167,7 +167,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
                 <p>
                   {ROTULO_PLANO[v.plano]}
                   <span className="block text-sm text-fraco">
-                    vendida em {formatarData(v.criado_em)}, vale até {formatarData(v.valido_ate)}
+                    {v.origem === "asaas" ? "paga pelo site" : "colocada por você"}, {formatarData(v.criado_em)}, vale até {formatarData(v.valido_ate)}
                   </span>
                 </p>
                 <Status cor={s.cor}>

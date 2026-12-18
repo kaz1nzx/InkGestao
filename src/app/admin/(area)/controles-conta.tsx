@@ -109,7 +109,7 @@ export function ControlesConta({
           <form
             onSubmit={enviar("cancelar", aCancelar, (fd) =>
               fd.get("devolver") === "sim"
-                ? `Cancelar a assinatura de ${nome} e devolver o dinheiro?\n\nA conta perde o acesso agora e o valor sai do seu financeiro.`
+                ? `Cancelar a assinatura de ${nome} e devolver o dinheiro?\n\nA conta perde o acesso agora e o valor sai do seu financeiro.\n\nSe a pessoa pagou pelo site, faça também o estorno no painel do Asaas: aqui só muda o registro.`
                 : situacao === "teste"
                   ? `Encerrar o teste grátis de ${nome}? A conta perde o acesso agora.`
                   : `Cancelar a assinatura de ${nome}?\n\nA conta perde o acesso agora. O valor continua no seu financeiro.`,

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
-import { Check, Minus, MessageCircle, X } from "lucide-react";
+import Link from "next/link";
+import { Check, CreditCard, Minus, MessageCircle, X } from "lucide-react";
+import { pagamentoAutomaticoAtivo } from "@/lib/asaas";
 import { agoraMs, sessao } from "@/lib/app";
 import { PLANO_PRO, WHATSAPP_VENDAS, type Ciclo } from "@/lib/plano";
 import { formatarData, formatarMoeda, linkWhatsApp, ROTULO_PLANO } from "@/lib/format";
@@ -7,10 +9,10 @@ import { Cabecalho, Carregando, Pagina, Painel } from "@/components/ui/pagina";
 
 export const metadata = { title: "Minha assinatura | inkgestao" };
 
-export default function AssinaturaPage() {
+export default function AssinaturaPage(props: PageProps<"/painel/assinatura">) {
   return (
     <Suspense fallback={<Carregando />}>
-      <Conteudo />
+      <Conteudo searchParams={props.searchParams} />
     </Suspense>
   );
 }
@@ -89,7 +91,9 @@ function Marca({ nota }: { nota: Nota }) {
   );
 }
 
-async function Conteudo() {
+async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel/assinatura">["searchParams"] }) {
+  const voltouDoPagamento = (await searchParams).pago === "1";
+  const pagarNoSite = pagamentoAutomaticoAtivo();
   // sessao(), não contexto(): esta tela precisa abrir mesmo com o plano vencido.
   const { supabase, userId } = await sessao();
   const [{ data: a }, { data: perfil }] = await Promise.all([
@@ -112,6 +116,13 @@ async function Conteudo() {
   return (
     <Pagina>
       <Cabecalho titulo="Minha assinatura" descricao="Seu plano, até quando ele vale e como assinar o Pro." />
+
+      {voltouDoPagamento && (
+        <p role="status" className="mb-6 rounded-[4px] border border-sucesso/30 bg-sucesso/10 px-4 py-3 text-lg text-green-300">
+          Obrigado! Assim que o pagamento for confirmado, seu plano é liberado sozinho. No Pix leva poucos segundos; recarregue esta página
+          para ver a nova validade. Se passar de 10 minutos, fale com a gente pelo WhatsApp.
+        </p>
+      )}
 
       <Painel className="mb-10">
         <div className="flex flex-wrap items-center justify-between gap-6">
@@ -188,7 +199,18 @@ async function Conteudo() {
                     <Check className="size-5" /> Seu plano atual
                   </p>
                 )}
-                {link && (
+                {pagarNoSite && (
+                  <Link
+                    href={`/painel/assinatura/pagar?plano=${id}`}
+                    className={`${destaque ? "btn-primary" : "btn-secondary"} h-14 w-full text-lg transition-[background-color,border-color,gap] duration-300 group-hover/plano:gap-3 ${
+                      destaque ? "" : "group-hover/plano:border-tinta group-hover/plano:bg-tinta group-hover/plano:text-preto"
+                    }`}
+                  >
+                    <CreditCard className="size-5 transition-transform duration-300 group-hover/plano:-rotate-6 group-hover/plano:scale-110" />
+                    Assinar Pro
+                  </Link>
+                )}
+                {!pagarNoSite && link && (
                   <a
                     href={link}
                     target="_blank"
@@ -201,7 +223,18 @@ async function Conteudo() {
                     Assinar Pro
                   </a>
                 )}
-                <p className="mt-2 text-center text-sm text-fraco">Abre uma conversa no WhatsApp {WHATSAPP_VENDAS}</p>
+                {pagarNoSite ? (
+                  <p className="mt-2 text-center text-sm text-fraco">
+                    Pix ou cartão.{" "}
+                    {link && (
+                      <a href={link} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-texto">
+                        Prefiro combinar pelo WhatsApp
+                      </a>
+                    )}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-center text-sm text-fraco">Abre uma conversa no WhatsApp {WHATSAPP_VENDAS}</p>
+                )}
               </div>
             </article>
           );
@@ -209,8 +242,10 @@ async function Conteudo() {
       </div>
 
       <p className="mt-6 max-w-3xl text-suave">
-        Ao tocar em Assinar Pro, o WhatsApp abre com a mensagem pronta. A gente combina o pagamento por Pix ou cartão e
-        libera o plano assim que o pagamento cair. Seus dados continuam todos aqui. Na primeira compra você tem {PLANO_PRO.garantiaDias} dias para pedir o dinheiro de volta.
+        {pagarNoSite
+          ? "Ao tocar em Assinar Pro, você paga por Pix ou cartão e o plano é liberado sozinho, assim que o pagamento é confirmado."
+          : "Ao tocar em Assinar Pro, o WhatsApp abre com a mensagem pronta. A gente combina o pagamento por Pix ou cartão e libera o plano assim que o pagamento cair."}{" "}
+        Seus dados continuam todos aqui. Na primeira compra você tem {PLANO_PRO.garantiaDias} dias para pedir o dinheiro de volta.
       </p>
 
       {/* ---------- comparação ---------- */}
