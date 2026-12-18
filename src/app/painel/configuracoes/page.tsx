@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { contexto } from "@/lib/app";
 import { Cabecalho, Carregando, Pagina, Painel } from "@/components/ui/pagina";
-import { Campo, CampoMoeda, Grade } from "@/components/ui/campos";
+import { Campo, CampoMoeda, CampoTelefone, Grade } from "@/components/ui/campos";
 import { Formulario } from "@/components/ui/formulario";
 import { salvarPerfil } from "./actions";
 
@@ -34,7 +34,7 @@ async function Conteudo() {
               <Campo label="Nome do estúdio" name="nome_estudio" opcional defaultValue={perfil?.nome_estudio} />
             </Grade>
             <Grade>
-              <Campo label="WhatsApp do estúdio" name="telefone" type="tel" opcional defaultValue={perfil?.telefone} />
+              <CampoTelefone label="WhatsApp do estúdio" name="telefone" opcional defaultValue={perfil?.telefone} />
               <CampoMoeda
                 label="Meta de faturamento do mês"
                 name="meta_mensal"

@@ -172,6 +172,7 @@ export type Database = {
       }
       despesas: {
         Row: {
+          acerto_id: string | null
           categoria: string
           created_at: string
           data: string
@@ -184,6 +185,7 @@ export type Database = {
           valor: number
         }
         Insert: {
+          acerto_id?: string | null
           categoria?: string
           created_at?: string
           data?: string
@@ -444,6 +446,40 @@ export type Database = {
       }
     }
     Functions: {
+      admin_cancelar: { Args: { p_conta: string; p_devolver?: boolean }; Returns: undefined }
+      admin_contas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          email: string
+          nome: string | null
+          nome_estudio: string | null
+          telefone: string | null
+          criado_em: string
+          ultimo_acesso: string | null
+          plano: Database["public"]["Enums"]["plano"] | null
+          valido_ate: string | null
+          total_pago: number
+          clientes: number
+          sessoes: number
+        }[]
+      }
+      admin_dar_dias_teste: { Args: { p_conta: string; p_dias: number }; Returns: string }
+      admin_dar_plano: { Args: { p_conta: string; p_plano: Database["public"]["Enums"]["plano"]; p_valor: number }; Returns: string }
+      admin_vendas: { Args: Record<PropertyKey, never>; Returns: {
+          id: string
+          conta_id: string | null
+          conta_email: string
+          conta_nome: string | null
+          plano: Database["public"]["Enums"]["plano"]
+          valor: number
+          inicio: string
+          valido_ate: string
+          status: "ativa" | "cancelada" | "devolvida"
+          cancelada_em: string | null
+          criado_em: string
+        }[] }
+      eh_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       clientes_sem_retorno: {
         Args: { p_dias?: number }
         Returns: {

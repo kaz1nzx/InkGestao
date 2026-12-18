@@ -23,7 +23,9 @@ export async function salvarCliente(id: string | null, _: EstadoAcao, fd: FormDa
     } else {
       const { data, error } = await supabase.from("clientes").insert(dados).select("id").single();
       if (error) throw error;
-      const volta = texto(fd, "voltar");
+      // Só volta para telas do próprio painel (o campo vem do formulário e pode ser adulterado).
+      const pedido = texto(fd, "voltar");
+      const volta = pedido && /^\/painel\/[\w\-/]*$/.test(pedido) ? pedido : null;
       destino = volta ? `${volta}${volta.includes("?") ? "&" : "?"}cliente=${data.id}` : `/painel/clientes/${data.id}`;
     }
   } catch (e) {

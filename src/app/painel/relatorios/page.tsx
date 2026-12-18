@@ -38,7 +38,7 @@ function Barras({ itens, formato }: { itens: { rotulo: string; valor: number; de
             </span>
           </div>
           <div className="h-2 rounded-full bg-superficie-2">
-            <div className="h-full rounded-full bg-tinta" style={{ width: `${Math.max((i.valor / max) * 100, 1.5)}%` }} />
+            <div className="barra-cresce h-full rounded-full bg-tinta" style={{ width: `${Math.max((i.valor / max) * 100, 1.5)}%` }} />
           </div>
         </li>
       ))}

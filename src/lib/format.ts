@@ -24,6 +24,23 @@ export const formatarMesAno = (d: string) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
+/**
+ * Telefone no formato brasileiro: (15) 99999-9999 para celular, (15) 3333-4444 para fixo.
+ * Funciona com o número pela metade (enquanto a pessoa digita) e tira o +55 de quem colar com DDI.
+ */
+export function formatarTelefone(valor: string): string {
+  let d = valor.replace(/\D/g, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  d = d.slice(0, 11);
+  if (!d) return "";
+  if (d.length <= 2) return `(${d}`;
+  const ddd = d.slice(0, 2);
+  const resto = d.slice(2);
+  if (resto.length <= 4) return `(${ddd}) ${resto}`;
+  if (d.length <= 10) return `(${ddd}) ${resto.slice(0, 4)}-${resto.slice(4)}`;
+  return `(${ddd}) ${resto.slice(0, 5)}-${resto.slice(5)}`;
+}
+
 /** Número de telefone -> link do WhatsApp (assume Brasil quando não há DDI). */
 export function linkWhatsApp(telefone: string | null, mensagem?: string) {
   if (!telefone) return null;
@@ -76,6 +93,7 @@ export const CATEGORIAS_DESPESA = {
   equipamento: "Equipamento",
   marketing: "Marketing",
   impostos: "Impostos e taxas",
+  comissoes: "Comissões da equipe",
   outros: "Outros",
 } as const;
 

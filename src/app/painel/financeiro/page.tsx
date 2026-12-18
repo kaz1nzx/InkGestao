@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Download, Trash2 } from "lucide-react";
-import { contexto, hojeSP, inicioDoDiaISO, limitesDoMes, somarDias } from "@/lib/app";
+import { contexto, hojeSP, mesValido, inicioDoDiaISO, limitesDoMes, somarDias } from "@/lib/app";
 import { CATEGORIAS_DESPESA, FORMAS_PAGAMENTO, formatarData, formatarMesAno, formatarMoeda } from "@/lib/format";
 import { Cabecalho, Carregando, Indicador, Navegador, Pagina, Painel } from "@/components/ui/pagina";
 import { Caixa, Campo, CampoMoeda, Grade, Selecao } from "@/components/ui/campos";
@@ -24,7 +24,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
   const { supabase } = await contexto();
   const sp = await searchParams;
   const hoje = hojeSP();
-  const mes = typeof sp.mes === "string" && /^\d{4}-\d{2}$/.test(sp.mes) ? sp.mes : hoje.slice(0, 7);
+  const mes = mesValido(sp.mes) ? sp.mes : hoje.slice(0, 7);
   const { primeiro, ultimo } = limitesDoMes(`${mes}-01`);
 
   const [{ data: recebimentos }, { data: despesas }, { data: concluidas }, { data: aReceber }] = await Promise.all([
@@ -133,7 +133,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
                     <span className="tabular-nums">{formatarMoeda(v)}</span>
                   </div>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-superficie-2">
-                    <div className="h-full rounded-full bg-tinta" style={{ width: `${(v / recebido) * 100}%` }} />
+                    <div className="barra-cresce h-full rounded-full bg-tinta" style={{ width: `${(v / recebido) * 100}%` }} />
                   </div>
                 </li>
               ))}
@@ -174,6 +174,9 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
               <ul className="divide-y divide-borda">
                 {despesas.map((d) => (
                   <li key={d.id} className="flex items-center gap-3 px-5 py-3 text-sm">
+                    {d.acerto_id ? (
+                      <span className="flex size-5 items-center justify-center rounded-md border border-sucesso bg-sucesso text-preto" aria-hidden="true">✓</span>
+                    ) : (
                     <form action={alternarPaga.bind(null, d.id, !d.paga)}>
                       <button
                         title={d.paga ? "Marcar como não paga" : "Marcar como paga"}
@@ -183,6 +186,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
                         <span className="sr-only">{d.paga ? "Paga" : "A pagar"}</span>
                       </button>
                     </form>
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className={`truncate font-medium ${d.paga ? "" : "text-alerta"}`}>{d.descricao}</p>
                       <p className="text-fraco">
@@ -191,10 +195,16 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
                       </p>
                     </div>
                     <span className="tabular-nums">−{formatarMoeda(d.valor)}</span>
+                    {d.acerto_id ? (
+                      <Link href={`/painel/comissoes?mes=${d.data.slice(0, 7)}`} className="btn-ghost h-9 px-2 text-sm">
+                        Ver em Comissões
+                      </Link>
+                    ) : (
                     <BotaoConfirmar acao={apagarDespesa.bind(null, d.id)} pergunta={`Apagar "${d.descricao}"?`} className="btn-ghost px-2 text-fraco">
                       <Trash2 className="size-4" />
                       <span className="sr-only">Apagar</span>
                     </BotaoConfirmar>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -213,7 +223,10 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
                   label="Categoria"
                   name="categoria"
                   defaultValue="material"
-                  opcoes={Object.entries(CATEGORIAS_DESPESA).map(([valor, rotulo]) => ({ valor, rotulo }))}
+                  opcoes={Object.entries(CATEGORIAS_DESPESA)
+                    // comissão entra sozinha quando o acerto é registrado em Comissões
+                    .filter(([valor]) => valor !== "comissoes")
+                    .map(([valor, rotulo]) => ({ valor, rotulo }))}
                 />
                 <Campo label="Data" name="data" type="date" defaultValue={mes === hoje.slice(0, 7) ? hoje : primeiro} />
               </Grade>

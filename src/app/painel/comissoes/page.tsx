@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Percent, Trash2 } from "lucide-react";
-import { contexto, hojeSP, limitesDoMes, somarDias } from "@/lib/app";
+import { contexto, hojeSP, mesValido, limitesDoMes, somarDias } from "@/lib/app";
 import { formatarData, formatarMesAno, formatarMoeda } from "@/lib/format";
 import { Cabecalho, Carregando, Navegador, Pagina, Painel, Vazio } from "@/components/ui/pagina";
 import { Campo, CampoMoeda, Grade } from "@/components/ui/campos";
@@ -24,7 +24,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
   const { supabase } = await contexto();
   const sp = await searchParams;
   const hoje = hojeSP();
-  const mes = typeof sp.mes === "string" && /^\d{4}-\d{2}$/.test(sp.mes) ? sp.mes : hoje.slice(0, 7);
+  const mes = mesValido(sp.mes) ? sp.mes : hoje.slice(0, 7);
   const { primeiro, ultimo } = limitesDoMes(`${mes}-01`);
 
   const [{ data: linhas }, { data: acertos }] = await Promise.all([
@@ -44,7 +44,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
     <Pagina>
       <Cabecalho
         titulo="Comissões"
-        descricao="Calculadas sobre o que cada cliente pagou nas sessões do tatuador, no mês do pagamento."
+        descricao="Calculadas sobre o que cada cliente pagou nas sessões do tatuador, no mês do pagamento. Quando você registra um acerto, o valor entra sozinho nas despesas do Financeiro."
       />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Navegador

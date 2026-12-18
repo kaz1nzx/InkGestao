@@ -1,5 +1,6 @@
 // Campos de formulário sem estado: servem em Server e Client Components.
 import type { ReactNode } from "react";
+import { InputTelefone } from "./input-telefone";
 
 type Base = {
   label: string;
@@ -48,6 +49,17 @@ export function Campo({
         className="input"
       />
       {dica && <span className="mt-1.5 block text-sm text-fraco">{dica}</span>}
+    </label>
+  );
+}
+
+/** Telefone/WhatsApp: já sai formatado como (15) 99999-9999 enquanto a pessoa digita. */
+export function CampoTelefone(props: Base & { defaultValue?: string | null; required?: boolean }) {
+  return (
+    <label className={`block ${props.className ?? ""}`}>
+      <Rotulo label={props.label} opcional={props.opcional} />
+      <InputTelefone name={props.name} defaultValue={props.defaultValue} required={props.required} />
+      {props.dica && <span className="mt-1.5 block text-sm text-fraco">{props.dica}</span>}
     </label>
   );
 }

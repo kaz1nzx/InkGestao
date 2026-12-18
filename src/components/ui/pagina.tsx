@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 export function Pagina({ children, estreita }: { children: ReactNode; estreita?: boolean }) {
   return (
-    <div className={`mx-auto w-full px-5 pt-6 pb-44 sm:px-8 sm:pt-10 lg:px-10 lg:pb-14 ${estreita ? "max-w-3xl" : "max-w-[88rem]"}`}>
+    <div className={`entrada-pagina mx-auto w-full px-5 pt-6 pb-44 sm:px-8 sm:pt-10 lg:px-10 lg:pb-14 ${estreita ? "max-w-3xl" : "max-w-[88rem]"}`}>
       {children}
     </div>
   );

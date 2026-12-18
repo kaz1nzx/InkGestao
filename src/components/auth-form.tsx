@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import type { EstadoForm } from "@/app/auth/actions";
 import { Logo } from "@/components/brand/logo";
 import { Ficha } from "@/components/site/ficha";
+import { InputTelefone } from "@/components/ui/input-telefone";
 
 type Campo = {
   name: string;
@@ -45,15 +46,19 @@ export function AuthForm({ titulo, subtitulo, campos, botao, acao, rodape }: Pro
                   {c.label}
                   {!c.required && <span className="font-normal text-fraco"> (opcional)</span>}
                 </span>
-                <input
-                  name={c.name}
-                  type={c.type ?? "text"}
-                  required={c.required}
-                  autoComplete={c.autoComplete}
-                  placeholder={c.placeholder}
-                  minLength={c.minLength}
-                  className="input"
-                />
+                {c.type === "tel" ? (
+                  <InputTelefone name={c.name} required={c.required} placeholder={c.placeholder} autoComplete={c.autoComplete} />
+                ) : (
+                  <input
+                    name={c.name}
+                    type={c.type ?? "text"}
+                    required={c.required}
+                    autoComplete={c.autoComplete}
+                    placeholder={c.placeholder}
+                    minLength={c.minLength}
+                    className="input"
+                  />
+                )}
                 {c.dica && <span className="mt-1.5 block text-sm text-fraco">{c.dica}</span>}
               </label>
             ))}

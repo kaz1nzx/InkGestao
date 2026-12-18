@@ -118,6 +118,11 @@ export function inicioDoDiaISO(data: string): string {
   return new Date(`${data}T00:00:00-03:00`).toISOString();
 }
 
+/** "YYYY-MM" com mês de 01 a 12. Mês inválido no endereço (ex.: 2026-13) derrubava a página. */
+export function mesValido(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+}
+
 /** Primeiro e último dia do mês de uma data YYYY-MM-DD. */
 export function limitesDoMes(data: string) {
   const [a, m] = data.split("-").map(Number);

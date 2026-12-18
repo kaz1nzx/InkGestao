@@ -69,6 +69,15 @@ export async function salvarSessao(id: string | null, _: EstadoAcao, fd: FormDat
     if (id) {
       const { error } = await supabase.from("agendamentos").update(dados).eq("id", id);
       if (error) throw error;
+      // Sinal zerado (ou já coberto pelo que foi pago) não pode deixar a sessão presa em "Aguardando sinal".
+      const { data: s } = await supabase
+        .from("agendamentos_detalhados")
+        .select("status, sinal_quitado")
+        .eq("id", id)
+        .single();
+      if (s?.status === "agendado" && (valor_sinal === 0 || s.sinal_quitado)) {
+        await supabase.from("agendamentos").update({ status: "confirmado" }).eq("id", id);
+      }
     } else {
       // Sem sinal combinado, a sessão já nasce confirmada.
       const { data: nova, error } = await supabase

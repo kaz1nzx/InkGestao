@@ -3,6 +3,9 @@
 
 export type Ciclo = "mensal" | "semestral" | "anual";
 
+/** WhatsApp de vendas: os botões "Assinar Pro" levam para cá. A variável de ambiente, se existir, tem prioridade. */
+export const WHATSAPP_VENDAS = process.env.NEXT_PUBLIC_WHATSAPP_SUPORTE || "(15) 99665-6570";
+
 export const PLANO_PRO = {
   testeGratisDias: 14,
   garantiaDias: 7,
@@ -14,7 +17,7 @@ export const PLANO_PRO = {
   // Só o que já existe no sistema. Função nova entra aqui quando estiver no ar.
   recursos: [
     "Tatuadores, clientes e sessões sem limite",
-    "Agenda da semana por tatuador",
+    "Agenda em calendário, por tatuador",
     "Sinal, pagamentos e saldo",
     "Orçamentos do pedido à sessão",
     "Anamnese com assinatura na tela",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { partesSP } from "@/lib/app";
 import { COR_STATUS, formatarHora, ROTULO_STATUS } from "@/lib/format";
 import type { Enums } from "@/lib/database.types";
@@ -15,7 +15,20 @@ export type SessaoGrade = {
   profissional_cor: string | null;
   sinal_quitado: boolean | null;
   valor_sinal: number | null;
+  valor_total?: number | null;
+  total_pago?: number | null;
 };
+
+/** Sessão quitada: o cliente já pagou o valor total (e ela não foi cancelada). */
+export function sessaoPaga(s: SessaoGrade): boolean {
+  const total = Number(s.valor_total ?? 0);
+  return total > 0 && Number(s.total_pago ?? 0) >= total && s.status !== "cancelado" && s.status !== "faltou";
+}
+
+/** Cor de fundo/borda do bloco: verde quando pago, senão a cor do tatuador. */
+export function corDaSessao(s: SessaoGrade): string {
+  return sessaoPaga(s) ? "var(--ink-sucesso)" : (s.profissional_cor ?? "#f2f2f2");
+}
 
 type Props = {
   dias: string[]; // 7 datas YYYY-MM-DD, segunda a domingo
@@ -74,6 +87,16 @@ function montarBlocos(sessoes: SessaoGrade[]): Bloco[] {
 }
 
 const doisDigitos = (n: number) => String(n).padStart(2, "0");
+
+/** Etiqueta verde "Pago", sempre com o texto (a cor sozinha não basta). */
+export function SeloPago() {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] bg-sucesso px-2 py-0.5 text-sm font-bold text-preto">
+      <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+      Pago
+    </span>
+  );
+}
 
 export function GradeSemana({ dias, hoje, agoraMin, sessoes }: Props) {
   const blocos = montarBlocos(sessoes);
@@ -151,7 +174,8 @@ export function GradeSemana({ dias, hoje, agoraMin, sessoes }: Props) {
                 )}
 
                 {doDia.map((b) => {
-                  const cor = b.profissional_cor ?? "#f2f2f2";
+                  const cor = corDaSessao(b);
+                  const paga = sessaoPaga(b);
                   const apagada = b.status === "cancelado" || b.status === "faltou";
                   const altura = Math.max(topo(b.fimMin) - topo(b.ini) - 3, 26);
                   const curta = altura < 52;
@@ -173,6 +197,7 @@ export function GradeSemana({ dias, hoje, agoraMin, sessoes }: Props) {
                     >
                       <p className={`truncate text-sm leading-tight font-semibold ${apagada ? "line-through" : ""}`}>
                         {curta && <span className="mr-1 text-xs font-normal text-suave">{formatarHora(b.inicio)}</span>}
+                        {paga && <span className="mr-1 font-bold text-sucesso">Pago</span>}
                         {b.cliente_nome}
                       </p>
                       {!curta && (
@@ -216,7 +241,8 @@ export function GradeSemana({ dias, hoje, agoraMin, sessoes }: Props) {
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 {doDia.map((b) => {
-                  const cor = b.profissional_cor ?? "#f2f2f2";
+                  const cor = corDaSessao(b);
+                  const paga = sessaoPaga(b);
                   return (
                     <Link
                       key={b.id}
@@ -227,6 +253,7 @@ export function GradeSemana({ dias, hoje, agoraMin, sessoes }: Props) {
                       <span className="flex items-baseline gap-3">
                         <span className="font-semibold tabular-nums">{formatarHora(b.inicio)}</span>
                         <span className="min-w-0 flex-1 text-[1.0625rem] font-semibold">{b.cliente_nome}</span>
+                        {paga && <SeloPago />}
                       </span>
                       {b.status && (
                         <span className="mt-1 flex items-center gap-2 text-suave">

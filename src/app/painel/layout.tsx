@@ -5,6 +5,8 @@ import { Icone, Logo } from "@/components/brand/logo";
 import { BotaoRecolher, MolduraPainel } from "@/components/app/menu-recolhivel";
 import { sair } from "@/app/auth/actions";
 import { BarraInferior, MenuLateral } from "@/components/app/navegacao";
+import { BotaoTutorial } from "@/components/app/tutorial";
+import { TutorialInicial } from "@/components/app/tutorial-inicial";
 
 export default function PainelLayout({ children }: LayoutProps<"/painel">) {
   return (
@@ -21,6 +23,7 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
           <Suspense fallback={<div className="flex-1" />}>
             <MenuLateral />
           </Suspense>
+          <BotaoTutorial className="mt-0.5 flex w-full items-center gap-3 rounded-[4px] px-3 py-2.5 text-base text-suave hover:bg-superficie/60 hover:text-texto" />
           <form action={sair} className="mt-0.5">
             <button
               title="Sair da conta"
@@ -42,6 +45,10 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
 
       <Suspense>
         <BarraInferior />
+      </Suspense>
+
+      <Suspense>
+        <TutorialInicial />
       </Suspense>
     </MolduraPainel>
   );

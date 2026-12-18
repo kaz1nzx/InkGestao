@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { partesSP } from "@/lib/app";
 import { COR_STATUS, formatarDiaLongo, formatarHora, ROTULO_STATUS } from "@/lib/format";
-import type { SessaoGrade } from "./grade-semana";
+import { corDaSessao, SeloPago, sessaoPaga, type SessaoGrade } from "./grade-semana";
 import { MostrarDia } from "./mostrar-dia";
 
 type Props = {
@@ -106,7 +106,8 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
                   {visiveis.length > 0 && (
                     <ul className="pointer-events-none relative mt-1 hidden space-y-1 lg:block">
                       {visiveis.map((s) => {
-                        const cor = s.profissional_cor ?? "#f2f2f2";
+                        const cor = corDaSessao(s);
+                        const paga = sessaoPaga(s);
                         const apagada = s.status === "cancelado" || s.status === "faltou";
                         return (
                           <li key={s.id}>
@@ -118,7 +119,10 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
                               }`}
                               style={{ borderLeftColor: cor, background: `color-mix(in oklab, ${cor} 20%, var(--ink-superficie))` }}
                             >
-                              <span className="block text-sm tabular-nums text-suave">{formatarHora(s.inicio)}</span>
+                              <span className="flex items-baseline justify-between gap-1 text-sm">
+                                <span className="tabular-nums text-suave">{formatarHora(s.inicio)}</span>
+                                {paga && <span className="font-bold text-sucesso">Pago</span>}
+                              </span>
                               <span className="block truncate font-semibold">{s.cliente_nome}</span>
                             </Link>
                           </li>
@@ -152,7 +156,8 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
           {doDia.length > 0 && (
             <ul className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
               {doDia.map((s) => {
-                const cor = s.profissional_cor ?? "#f2f2f2";
+                const cor = corDaSessao(s);
+                const paga = sessaoPaga(s);
                 const apagada = s.status === "cancelado" || s.status === "faltou";
                 return (
                   <li key={s.id}>
@@ -168,6 +173,7 @@ export function CalendarioMes({ dias, mes, hoje, selecionado, sessoes: lista, li
                         <span className={`min-w-0 flex-1 text-[1.0625rem] font-semibold ${apagada ? "line-through" : ""}`}>
                           {s.cliente_nome}
                         </span>
+                        {paga && <SeloPago />}
                       </span>
                       {s.status && (
                         <span className="mt-1 flex items-center gap-2 text-suave">

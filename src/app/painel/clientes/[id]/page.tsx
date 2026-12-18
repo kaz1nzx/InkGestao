@@ -8,6 +8,7 @@ import {
   formatarData,
   formatarDataHora,
   formatarMoeda,
+  formatarTelefone,
   linkWhatsApp,
   ROTULO_ORCAMENTO,
   ROTULO_STATUS,
@@ -65,7 +66,7 @@ async function Conteudo({ params, searchParams }: Pick<Props, "params" | "search
         voltar={{ href: "/painel/clientes", rotulo: "Clientes" }}
         descricao={
           <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {cliente.telefone && <span>{cliente.telefone}</span>}
+            {cliente.telefone && <span>{formatarTelefone(cliente.telefone)}</span>}
             {cliente.instagram && (
               <a href={`https://instagram.com/${cliente.instagram}`} target="_blank" rel="noreferrer" className="hover:text-texto">
                 @{cliente.instagram}

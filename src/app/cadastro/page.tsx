@@ -14,7 +14,7 @@ export default function CadastroPage() {
       campos={[
         { name: "nome", label: "Seu nome", required: true, autoComplete: "name" },
         { name: "nome_estudio", label: "Nome do estúdio", autoComplete: "organization" },
-        { name: "telefone", label: "WhatsApp", type: "tel", autoComplete: "tel", placeholder: "(11) 90000-0000" },
+        { name: "telefone", label: "WhatsApp", type: "tel", autoComplete: "tel", placeholder: "(15) 99999-9999" },
         { name: "email", label: "E-mail", type: "email", required: true, autoComplete: "email" },
         {
           name: "senha",

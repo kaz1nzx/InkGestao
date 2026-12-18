@@ -38,6 +38,16 @@ export async function movimentar(produtoId: string, _: EstadoAcao, fd: FormData)
     if (tipo !== "entrada" && tipo !== "saida" && tipo !== "ajuste") throw new ErroCampo("Escolha o tipo de movimento.");
     const quantidade = numero(fd, "quantidade");
     if (quantidade < 0 || (tipo !== "ajuste" && quantidade === 0)) throw new ErroCampo("Informe a quantidade.");
+    if (tipo === "saida") {
+      // Saída maior que o saldo deixava o estoque negativo.
+      const { data: p } = await supabase.from("produtos").select("quantidade, unidade").eq("id", produtoId).single();
+      const saldo = Number(p?.quantidade ?? 0);
+      if (quantidade > saldo) {
+        throw new ErroCampo(
+          `Só tem ${saldo.toLocaleString("pt-BR")} ${p?.unidade ?? ""} em estoque. Confira a quantidade ou use "Contagem (ajuste)" para corrigir o saldo.`.replace("  ", " "),
+        );
+      }
+    }
     const { error } = await supabase
       .from("estoque_movimentos")
       .insert({ produto_id: produtoId, tipo, quantidade, observacao: texto(fd, "observacao") });

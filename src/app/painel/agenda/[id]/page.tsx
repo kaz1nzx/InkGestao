@@ -65,6 +65,15 @@ async function Conteudo({ params }: { params: Props["params"] }) {
     sinal: sinalFalta,
     saldo: status === "concluido" ? saldo : 0,
   });
+  // Tatuador ou serviço desativado não aparece nas listas; sem isso, salvar a sessão apagaria o vínculo.
+  const profissionais =
+    s.profissional_id && !opcoes.profissionais.some((p) => p.id === s.profissional_id)
+      ? [...opcoes.profissionais, { id: s.profissional_id, nome: `${s.profissional_nome ?? "Tatuador"} (inativo)` }]
+      : opcoes.profissionais;
+  const servicos =
+    s.servico_id && !opcoes.servicos.some((x) => x.id === s.servico_id)
+      ? [...opcoes.servicos, { id: s.servico_id, nome: `${s.servico_nome ?? "Serviço"} (inativo)`, preco: Number(s.valor_total), duracao_minutos: Math.round((new Date(s.fim!).getTime() - new Date(s.inicio!).getTime()) / 60000) }]
+      : opcoes.servicos;
   const duracao = Math.round((new Date(s.fim!).getTime() - new Date(s.inicio!).getTime()) / 60000);
   const [data, hora] = isoParaLocal(s.inicio!).split("T");
 
@@ -155,7 +164,7 @@ async function Conteudo({ params }: { params: Props["params"] }) {
                   <li key={p.id} className="flex items-center gap-4 px-5 py-3 text-sm">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
-                        {p.tipo === "sinal" ? "Sinal" : "Pagamento da sessão"} ·{" "}
+                        {p.tipo === "sinal" ? "Sinal" : "Pagamento da sessão"}, via{" "}
                         {FORMAS_PAGAMENTO[(p.forma ?? "outro") as keyof typeof FORMAS_PAGAMENTO] ?? p.forma}
                       </p>
                       <p className="text-fraco">{formatarData(p.pago_em)}</p>
@@ -238,8 +247,11 @@ async function Conteudo({ params }: { params: Props["params"] }) {
             <div className="border-t border-borda p-5">
               <FormSessao
                 id={id}
-                {...opcoes}
+                clientes={opcoes.clientes}
+                servicos={servicos}
+                profissionais={profissionais}
                 valores={{
+                  orcamento_id: s.orcamento_id,
                   cliente_id: s.cliente_id,
                   servico_id: s.servico_id,
                   profissional_id: s.profissional_id,

@@ -52,7 +52,7 @@ async function Agenda({ searchParams }: { searchParams: Props["searchParams"] })
 
   let q = supabase
     .from("agendamentos_detalhados")
-    .select("id, inicio, fim, status, cliente_nome, servico_nome, profissional_nome, profissional_cor, sinal_quitado, valor_sinal, valor_total")
+    .select("id, inicio, fim, status, cliente_nome, servico_nome, profissional_nome, profissional_cor, sinal_quitado, valor_sinal, valor_total, total_pago")
     .gte("inicio", inicioDoDiaISO(ini))
     .lt("inicio", inicioDoDiaISO(somarDias(fim, 1)))
     .order("inicio");

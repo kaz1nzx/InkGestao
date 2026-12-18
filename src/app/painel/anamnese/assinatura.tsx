@@ -10,8 +10,14 @@ export function CampoAssinatura({ name }: { name: string }) {
 
   useEffect(() => {
     const c = canvas.current!;
+    let larguraAtual = 0;
     const ajustar = () => {
       const r = c.getBoundingClientRect();
+      // No celular, a barra de endereço some ao rolar e dispara "resize" só mudando a altura da janela.
+      // Redimensionar o quadro apagava a assinatura: só ajusta quando a largura do quadro muda de verdade.
+      if (Math.round(r.width) === larguraAtual) return;
+      larguraAtual = Math.round(r.width);
+      const anterior = c.width ? c.toDataURL("image/png") : null;
       const dpr = window.devicePixelRatio || 1;
       c.width = r.width * dpr;
       c.height = r.height * dpr;
@@ -20,13 +26,24 @@ export function CampoAssinatura({ name }: { name: string }) {
       ctx.lineWidth = 2.2;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "#2b2140";
-      setValor("");
+      ctx.strokeStyle = "#111111";
+      // girou o tablet: redesenha o que já estava assinado no novo tamanho
+      if (anterior) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height);
+        img.src = anterior;
+      }
     };
     ajustar();
     window.addEventListener("resize", ajustar);
     return () => window.removeEventListener("resize", ajustar);
   }, []);
+
+  const terminar = () => {
+    if (!desenhando.current) return;
+    desenhando.current = false;
+    setValor(canvas.current!.toDataURL("image/png"));
+  };
 
   const ponto = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = canvas.current!.getBoundingClientRect();
@@ -55,10 +72,8 @@ export function CampoAssinatura({ name }: { name: string }) {
             ctx.lineTo(p.x, p.y);
             ctx.stroke();
           }}
-          onPointerUp={() => {
-            desenhando.current = false;
-            setValor(canvas.current!.toDataURL("image/png"));
-          }}
+          onPointerUp={terminar}
+          onPointerCancel={terminar}
         />
         <span className="pointer-events-none absolute right-4 bottom-10 left-4 border-b border-dashed border-papel-tinta/30" />
         <span className="pointer-events-none absolute bottom-3 left-4 text-xs text-papel-tinta/50">

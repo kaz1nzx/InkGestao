@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CalendarPlus, FileText, Menu, Plus, Receipt, UserPlus, X } from "lucide-react";
-import { MENU_CONTA, MENU_PRINCIPAL, type ItemNav } from "./menu";
+import { itemMenu, MENU_CONTA, MENU_GRUPOS, MENU_INICIO, type ItemNav } from "./menu";
 
 function ativo(pathname: string, href: string) {
   return href === "/painel" ? pathname === "/painel" : pathname === href || pathname.startsWith(`${href}/`);
@@ -12,7 +12,7 @@ function ativo(pathname: string, href: string) {
 
 export function MenuLateral() {
   const pathname = usePathname();
-  const item = (i: ItemNav) => {
+  const item = (i: ItemNav, passo?: number) => {
     const on = ativo(pathname, i.href);
     const I = i.icone;
     return (
@@ -27,23 +27,45 @@ export function MenuLateral() {
         >
           {on && <span aria-hidden="true" className="absolute top-2 bottom-2 left-0 w-[3px] bg-tinta" />}
           <I className={`size-5 shrink-0 ${on ? "text-tinta-clara" : "text-fraco group-hover:text-suave"}`} strokeWidth={1.75} />
-          <span className="group-data-[recolhido]/menu:sr-only">{i.rotulo}</span>
+          <span className="flex-1 group-data-[recolhido]/menu:sr-only">{i.rotulo}</span>
+          {passo && (
+            <span
+              aria-hidden="true"
+              className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-sm font-semibold group-data-[recolhido]/menu:hidden ${
+                on ? "border-tinta text-texto" : "border-borda text-fraco"
+              }`}
+            >
+              {passo}
+            </span>
+          )}
+          {passo && <span className="sr-only">, passo {passo}</span>}
         </Link>
       </li>
     );
   };
   return (
     <>
-      <ul className="space-y-1">{MENU_PRINCIPAL.map(item)}</ul>
-      <ul className="mt-auto space-y-1 border-t border-borda pt-4">{MENU_CONTA.map(item)}</ul>
+      <ul className="space-y-1">{item(MENU_INICIO)}</ul>
+      {MENU_GRUPOS.map((g) => (
+        <div key={g.titulo} className="mt-4">
+          {/* recolhido: o título vira só uma linha separando os grupos */}
+          <p className="px-3 pb-1.5 text-sm font-semibold text-fraco group-data-[recolhido]/menu:hidden">{g.titulo}</p>
+          <hr aria-hidden="true" className="mx-3 mb-2 hidden border-borda group-data-[recolhido]/menu:block" />
+          <ul className="space-y-1" aria-label={g.titulo}>
+            {g.itens.map((i, n) => item(i, g.passos ? n + 1 : undefined))}
+          </ul>
+        </div>
+      ))}
+      <ul className="mt-auto space-y-1 border-t border-borda pt-4">{MENU_CONTA.map((i) => item(i))}</ul>
     </>
   );
 }
 
+// Na ordem do atendimento: cliente, orçamento, sessão.
 const ATALHOS_RAPIDOS = [
-  { rotulo: "Marcar sessão", href: "/painel/agenda/nova", icone: CalendarPlus },
   { rotulo: "Cadastrar cliente", href: "/painel/clientes/novo", icone: UserPlus },
   { rotulo: "Fazer orçamento", href: "/painel/orcamentos/novo", icone: FileText },
+  { rotulo: "Marcar sessão", href: "/painel/agenda/nova", icone: CalendarPlus },
   { rotulo: "Lançar despesa", href: "/painel/financeiro#nova-despesa", icone: Receipt },
 ];
 
@@ -69,10 +91,10 @@ export function BarraInferior() {
   }, [aberto]);
 
   const itens: ItemNav[] = [
-    MENU_PRINCIPAL[0],
-    MENU_PRINCIPAL[1],
-    MENU_PRINCIPAL[2],
-    MENU_PRINCIPAL[5],
+    MENU_INICIO,
+    itemMenu("/painel/clientes"),
+    itemMenu("/painel/agenda"),
+    itemMenu("/painel/financeiro"),
     { rotulo: "Menu", href: "/painel/mais", icone: Menu },
   ];
 

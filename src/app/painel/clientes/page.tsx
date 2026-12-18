@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Plus, Search, Users } from "lucide-react";
 import { contexto } from "@/lib/app";
-import { formatarData } from "@/lib/format";
+import { formatarData, formatarTelefone } from "@/lib/format";
 import { Cabecalho, Carregando, Pagina, Vazio } from "@/components/ui/pagina";
 
 export const metadata = { title: "Clientes | inkgestao" };
@@ -26,8 +26,12 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/painel/client
     .order("nome")
     .limit(200);
   if (q) {
-    const termo = q.replace(/[%,()]/g, " ");
-    consulta = consulta.or(`nome.ilike.%${termo}%,telefone.ilike.%${termo}%,instagram.ilike.%${termo}%`);
+    const termo = q.replace(/[%,()]/g, " ").trim();
+    const filtros = [`nome.ilike.%${termo}%`, `instagram.ilike.%${termo.replace(/^@/, "")}%`];
+    // Telefone: compara só os dígitos, com ou sem parênteses, espaço e traço ("15996656570" acha "(15) 99665-6570").
+    const digitos = q.replace(/\D/g, "");
+    if (digitos.length >= 3) filtros.push(`telefone.ilike.%${digitos.split("").join("%")}%`);
+    consulta = consulta.or(filtros.join(","));
   }
   const { data: clientes } = await consulta;
 
@@ -78,7 +82,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/painel/client
                     )}
                   </p>
                   <p className="truncate text-sm text-fraco">
-                    {[c.telefone, c.instagram && `@${c.instagram}`].filter(Boolean).join(", ") || "Sem contato"}
+                    {[c.telefone && formatarTelefone(c.telefone), c.instagram && `@${c.instagram}`].filter(Boolean).join(", ") || "Sem contato"}
                   </p>
                 </div>
                 <span className="hidden text-sm text-fraco sm:block">desde {formatarData(c.created_at)}</span>

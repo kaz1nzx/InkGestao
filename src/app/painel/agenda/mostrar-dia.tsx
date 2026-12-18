@@ -8,13 +8,13 @@ import { useEffect, useRef, type ReactNode } from "react";
  */
 export function MostrarDia({ dia, children }: { dia: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const primeira = useRef(true);
+  // Compara com o dia anterior (e não com "primeira vez"): no modo de desenvolvimento
+  // o React roda o efeito duas vezes ao montar, e a página rolava sozinha ao abrir.
+  const anterior = useRef(dia);
 
   useEffect(() => {
-    if (primeira.current) {
-      primeira.current = false;
-      return;
-    }
+    if (anterior.current === dia) return;
+    anterior.current = dia;
     const el = ref.current;
     if (!el) return;
     const { top } = el.getBoundingClientRect();

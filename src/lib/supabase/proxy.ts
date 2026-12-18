@@ -5,6 +5,7 @@ import type { Database } from "@/lib/database.types";
 // Área logada do estúdio. Todo o resto (landing, login, cadastro) é público.
 const ROTAS_PROTEGIDAS = ["/painel"];
 const ROTAS_DE_ENTRADA = ["/login", "/cadastro"];
+const LOGIN_ADMIN = "/admin/login";
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -31,23 +32,36 @@ export async function updateSession(request: NextRequest) {
   // Não coloque código entre createServerClient e getClaims:
   // é aqui que a sessão é validada e renovada.
   const { data } = await supabase.auth.getClaims();
-  const logado = Boolean(data?.claims);
+  const claims = data?.claims;
+  const logado = Boolean(claims);
+  // O papel de administrador fica no app_metadata, que só o banco consegue alterar.
+  const admin = (claims?.app_metadata as { role?: string } | undefined)?.role === "admin";
 
   const { pathname } = request.nextUrl;
   const corresponde = (rotas: string[]) =>
     rotas.some((r) => pathname === r || pathname.startsWith(`${r}/`));
-
-  if (!logado && corresponde(ROTAS_PROTEGIDAS)) {
+  const ir = (destino: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
+    url.pathname = destino;
+    url.search = "";
+    const redirecionar = NextResponse.redirect(url);
+    // Leva junto os cookies da sessão renovada, senão a pessoa cai deslogada.
+    response.cookies.getAll().forEach((c) => redirecionar.cookies.set(c));
+    return redirecionar;
+  };
+
+  // Painel do administrador
+  if (pathname === LOGIN_ADMIN) {
+    if (admin) return ir("/admin");
+  } else if (corresponde(["/admin"])) {
+    if (!logado) return ir(LOGIN_ADMIN);
+    if (!admin) return ir("/painel");
   }
 
-  if (logado && corresponde(ROTAS_DE_ENTRADA)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/painel";
-    return NextResponse.redirect(url);
-  }
+  if (!logado && corresponde(ROTAS_PROTEGIDAS)) return ir("/login");
+  // O administrador não tem estúdio: o lugar dele é o /admin.
+  if (admin && corresponde(ROTAS_PROTEGIDAS)) return ir("/admin");
+  if (logado && corresponde(ROTAS_DE_ENTRADA)) return ir(admin ? "/admin" : "/painel");
 
   return response;
 }

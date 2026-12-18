@@ -16,10 +16,11 @@ export default function PainelPage() {
 }
 
 // ?de=inicio faz o botão "Voltar" dessas telas trazer a pessoa de volta para cá.
+// Na ordem do atendimento: cliente, orçamento, sessão; depois o dinheiro.
 const ATALHOS = [
-  { href: "/painel/agenda/nova?de=inicio", rotulo: "Marcar sessão", icone: CalendarPlus },
   { href: "/painel/clientes/novo?de=inicio", rotulo: "Cadastrar cliente", icone: UserPlus },
   { href: "/painel/orcamentos/novo?de=inicio", rotulo: "Fazer orçamento", icone: FilePlus },
+  { href: "/painel/agenda/nova?de=inicio", rotulo: "Marcar sessão", icone: CalendarPlus },
   { href: "/painel/financeiro?de=inicio#nova-despesa", rotulo: "Lançar despesa", icone: Receipt },
 ];
 
@@ -197,7 +198,7 @@ async function Conteudo() {
           semPadding
           acao={
             <Link href="/painel/agenda" className="font-medium text-tinta-clara underline underline-offset-4 hover:text-texto">
-              Ver a semana toda
+              Ver a agenda
             </Link>
           }
         >
@@ -302,7 +303,7 @@ async function Conteudo() {
             aria-valuemax={100}
             aria-label="Meta do mês"
           >
-            <div className="h-full bg-tinta" style={{ width: `${progresso}%` }} />
+            <div className="barra-cresce h-full bg-tinta" style={{ width: `${progresso}%` }} />
           </div>
         </div>
       )}

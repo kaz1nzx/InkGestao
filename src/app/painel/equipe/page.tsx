@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Trash2, UsersRound } from "lucide-react";
 import { contexto } from "@/lib/app";
 import { Cabecalho, Carregando, Pagina, Painel, Vazio , RotuloAbrir } from "@/components/ui/pagina";
-import { Caixa, Campo, Grade } from "@/components/ui/campos";
+import { Caixa, Campo, CampoTelefone, Grade } from "@/components/ui/campos";
 import { BotaoConfirmar, Formulario } from "@/components/ui/formulario";
 import type { Tables } from "@/lib/database.types";
 import { apagarProfissional, salvarProfissional } from "./actions";
@@ -24,7 +24,7 @@ function CamposProfissional({ p }: { p?: Tables<"profissionais"> }) {
     <>
       <Grade>
         <Campo label="Nome" name="nome" required defaultValue={p?.nome} />
-        <Campo label="WhatsApp" name="telefone" type="tel" opcional defaultValue={p?.telefone} />
+        <CampoTelefone label="WhatsApp" name="telefone" opcional defaultValue={p?.telefone} />
       </Grade>
       <Grade>
         <Campo
@@ -92,7 +92,7 @@ async function Conteudo() {
                       <div className="mt-4 border-t border-borda pt-4">
                         <BotaoConfirmar
                           acao={apagarProfissional.bind(null, p.id)}
-                          pergunta={`Remover ${p.nome}? As sessões continuam no histórico, sem tatuador definido.`}
+                          pergunta={`Remover ${p.nome}? As sessões continuam no histórico, sem tatuador definido. Os acertos dele saem de Comissões, mas o que já foi pago continua nas despesas. Se ele só saiu do estúdio, prefira desativar.`}
                         >
                           <Trash2 className="size-4" /> Remover da equipe
                         </BotaoConfirmar>

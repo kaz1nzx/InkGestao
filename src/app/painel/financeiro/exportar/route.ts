@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { limitesDoMes } from "@/lib/app";
+import { limitesDoMes, mesValido } from "@/lib/app";
 import { CATEGORIAS_DESPESA, FORMAS_PAGAMENTO } from "@/lib/format";
 
 // CSV do mês para o contador: recebimentos e despesas numa planilha só.
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   if (!auth?.claims) return new Response("Não autorizado", { status: 401 });
 
   const mes = request.nextUrl.searchParams.get("mes") ?? "";
-  if (!/^\d{4}-\d{2}$/.test(mes)) return new Response("Mês inválido", { status: 400 });
+  if (!mesValido(mes)) return new Response("Mês inválido", { status: 400 });
   const { primeiro, ultimo } = limitesDoMes(`${mes}-01`);
 
   const [{ data: pagamentos }, { data: despesas }] = await Promise.all([
@@ -23,7 +23,11 @@ export async function GET(request: NextRequest) {
     supabase.from("despesas").select("descricao, categoria, valor, data, paga").gte("data", primeiro).lte("data", ultimo).order("data"),
   ]);
 
-  const cel = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  // Texto que começa com = + - @ vira fórmula no Excel: o apóstrofo faz a planilha mostrar como texto.
+  const cel = (v: string | number) => {
+    const t = typeof v === "string" && (/^[=+@\t\r]/.test(v) || /^-(?![\d,.]+$)/.test(v)) ? `'${v}` : String(v);
+    return `"${t.replace(/"/g, '""')}"`;
+  };
   const num = (v: number) => Number(v).toFixed(2).replace(".", ",");
   const linhas = [
     ["Data", "Tipo", "Descrição", "Categoria/Forma", "Valor", "Situação"].map(cel).join(";"),

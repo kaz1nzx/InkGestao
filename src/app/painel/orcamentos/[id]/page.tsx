@@ -51,7 +51,8 @@ async function Conteudo({ params }: { params: Props["params"] }) {
       .join("\n") +
     `\n\nValor: ${formatarMoeda(o.valor_total)}${o.sessoes_estimadas > 1 ? ` (${o.sessoes_estimadas} sessões)` : ""}` +
     (Number(o.valor_sinal) > 0 ? `\nSinal para reservar a data: ${formatarMoeda(o.valor_sinal)}` : "") +
-    `\nVálido até ${formatarData(o.validade)}.\n\nSe estiver tudo certo, me avisa que a gente marca!`;
+    (o.validade ? `\nVálido até ${formatarData(o.validade)}.` : "") +
+    `\n\nSe estiver tudo certo, me avisa que a gente marca!`;
   const zap = linkWhatsApp(o.clientes?.telefone ?? null, textoOrcamento);
 
   return (
