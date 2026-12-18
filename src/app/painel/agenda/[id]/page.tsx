@@ -73,7 +73,7 @@ async function Conteudo({ params }: { params: Props["params"] }) {
       <Cabecalho
         sobre={formatarDiaLongo(s.inicio!)}
         titulo={s.cliente_nome ?? "Sessão"}
-        voltar={{ href: `/painel/agenda?semana=${data}`, rotulo: "Agenda" }}
+        voltar={{ href: `/painel/agenda?dia=${data}`, rotulo: "Agenda" }}
         descricao={
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="tabular-nums">
