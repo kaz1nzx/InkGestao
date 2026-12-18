@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarPlus, MessageCircle, Trash2 } from "lucide-react";
+import { CalendarPlus, FileText, MessageCircle, Trash2 } from "lucide-react";
 import { contexto } from "@/lib/app";
 import { COR_STATUS, formatarData, formatarDataHora, formatarMoeda, linkWhatsApp, ROTULO_ORCAMENTO, ROTULO_STATUS } from "@/lib/format";
 import { Cabecalho, Carregando, Pagina, Painel, Status } from "@/components/ui/pagina";
@@ -69,6 +69,9 @@ async function Conteudo({ params }: { params: Props["params"] }) {
                 <MessageCircle className="size-4" /> Enviar no WhatsApp
               </a>
             )}
+            <Link href={`/painel/orcamentos/${o.id}/imprimir`} className="btn-secondary">
+              <FileText className="size-4" /> Gerar PDF
+            </Link>
             {["aprovado", "agendado"].includes(o.status) && (
               <Link href={`/painel/agenda/nova?orcamento=${o.id}`} className="btn-primary">
                 <CalendarPlus className="size-4" /> Agendar sessão
