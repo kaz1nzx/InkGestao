@@ -5,6 +5,7 @@ import { contexto, hojeSP } from "@/lib/app";
 import { formatarData, formatarMoeda, ROTULO_ORCAMENTO } from "@/lib/format";
 import { Cabecalho, Carregando, Pagina, Vazio } from "@/components/ui/pagina";
 import type { Enums } from "@/lib/database.types";
+import { Funil as FunilArrastavel } from "./funil";
 
 export const metadata = { title: "Orçamentos | inkgestao" };
 
@@ -13,12 +14,12 @@ const FUNIL: Enums<"status_orcamento">[] = ["novo", "analise", "enviado", "aprov
 export default function OrcamentosPage(props: PageProps<"/painel/orcamentos">) {
   return (
     <Suspense fallback={<Carregando />}>
-      <Funil searchParams={props.searchParams} />
+      <Quadro searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function Funil({ searchParams }: { searchParams: PageProps<"/painel/orcamentos">["searchParams"] }) {
+async function Quadro({ searchParams }: { searchParams: PageProps<"/painel/orcamentos">["searchParams"] }) {
   const { supabase } = await contexto();
   const sp = await searchParams;
   const arquivo = sp.ver === "fechados";
@@ -72,47 +73,17 @@ async function Funil({ searchParams }: { searchParams: PageProps<"/painel/orcame
           ))}
         </ul>
       ) : (
-        <div className="-mx-5 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8">
-          <div className="grid min-w-[64rem] grid-cols-5 gap-3">
-            {FUNIL.map((etapa) => {
-              const cards = lista.filter((o) => o.status === etapa);
-              return (
-                <section key={etapa} aria-label={ROTULO_ORCAMENTO[etapa]} className="flex flex-col rounded-card bg-superficie/60 p-2">
-                  <header className="flex items-center justify-between px-2 pt-1 pb-3">
-                    <h2 className="text-sm font-medium">{ROTULO_ORCAMENTO[etapa]}</h2>
-                    <span className="text-xs text-fraco">{cards.length}</span>
-                  </header>
-                  <ul className="space-y-2">
-                    {cards.map((o) => {
-                      const vencido = o.validade < hoje && ["novo", "analise", "enviado"].includes(o.status);
-                      return (
-                        <li key={o.id}>
-                          <Link
-                            href={`/painel/orcamentos/${o.id}`}
-                            className="block rounded-md border border-borda bg-fundo p-3 transition-colors hover:border-fraco"
-                          >
-                            <p className="truncate text-sm font-medium">{o.clientes?.nome}</p>
-                            <p className="mt-0.5 line-clamp-2 text-sm text-suave">{o.ideia}</p>
-                            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
-                              <span className="font-medium tabular-nums">{o.valor_total > 0 ? formatarMoeda(o.valor_total) : "sem valor"}</span>
-                              {o.profissionais ? (
-                                <span className="inline-flex items-center gap-1 truncate text-fraco">
-                                  <span className="size-1.5 rounded-full" style={{ background: o.profissionais.cor }} />
-                                  {o.profissionais.nome}
-                                </span>
-                              ) : null}
-                            </div>
-                            {vencido && <p className="mt-2 text-xs text-alerta">Venceu em {formatarData(o.validade)}</p>}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-        </div>
+        <FunilArrastavel
+          cartoes={lista.map((o) => ({
+            id: o.id,
+            cliente: o.clientes?.nome ?? "",
+            ideia: o.ideia,
+            valor: Number(o.valor_total),
+            status: o.status,
+            profissional: o.profissionais,
+            venceuEm: o.validade < hoje && ["novo", "analise", "enviado"].includes(o.status) ? formatarData(o.validade) : null,
+          }))}
+        />
       )}
     </Pagina>
   );
