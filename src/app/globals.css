@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/*
+  Identidade inkgestao
+  - Preto e branco, como tinta preta e papel: nada de cor de marca.
+  - O branco é TRAÇO: bordas, linhas, foco. O único preenchimento branco é o botão principal.
+  - Cor só onde tem significado: verde pago/confirmado, amarelo aguardando, vermelho erro.
+  - Títulos em gótica de letreiro (Grenze Gotisch); texto e números em Atkinson Hyperlegible Next.
+*/
+:root {
+  --ink-preto: #000000; /* barra lateral, faixas */
+  --ink-fundo: #0f0f0f;
+  --ink-superficie: #1a1a1a;
+  --ink-superficie-2: #262626;
+  --ink-borda: #3d3d3d;
+  --ink-tinta: #f2f2f2; /* traço de destaque */
+  --ink-tinta-clara: #ffffff;
+  --ink-tinta-escura: #d0d0d0;
+  --ink-branco: #ffffff;
+  --ink-texto: #f5f5f5;
+  /* contraste alto: o público inclui gente com vista cansada */
+  --ink-texto-suave: #d6d6d6;
+  --ink-texto-fraco: #ababab;
+  --ink-sucesso: #34c77b;
+  --ink-alerta: #f2a93b;
+  --ink-erro: #f05252;
+  --ink-info: #5cc8f5;
+  /* papel da ficha impressa (anamnese) */
+  --ink-papel: #ffffff;
+  --ink-papel-tinta: #111111;
+}
+
+@theme inline {
+  --color-preto: var(--ink-preto);
+  --color-fundo: var(--ink-fundo);
+  --color-superficie: var(--ink-superficie);
+  --color-superficie-2: var(--ink-superficie-2);
+  --color-borda: var(--ink-borda);
+  --color-texto: var(--ink-texto);
+  --color-suave: var(--ink-texto-suave);
+  --color-fraco: var(--ink-texto-fraco);
+  --color-tinta: var(--ink-tinta);
+  --color-tinta-clara: var(--ink-tinta-clara);
+  --color-tinta-escura: var(--ink-tinta-escura);
+  --color-sucesso: var(--ink-sucesso);
+  --color-alerta: var(--ink-alerta);
+  --color-erro: var(--ink-erro);
+  --color-info: var(--ink-info);
+  --color-papel: var(--ink-papel);
+  --color-papel-tinta: var(--ink-papel-tinta);
+
+  /* raio hierárquico: 4px controles, 10px blocos */
+  --radius-card: 10px;
+
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-atkinson);
+  --font-display: var(--font-atkinson);
+  --font-letreiro: var(--font-grenze);
+
+  /* Escala maior que o padrão: nada abaixo de ~15px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+}
+
+html {
+  /* 17px de base: leitura confortável sem precisar de zoom */
+  font-size: 106.25%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--ink-fundo);
+  color: var(--ink-texto);
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #ffffff;
+  color: #000000;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-tinta-clara);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@utility card {
+  @apply rounded-card border border-borda bg-superficie p-5;
+}
+@utility input {
+  @apply h-12 w-full rounded-[4px] border border-borda bg-preto/60 px-3.5 text-base text-texto outline-none transition-colors placeholder:text-fraco focus:border-tinta focus:ring-2 focus:ring-tinta/30;
+}
+@utility btn {
+  @apply inline-flex h-12 items-center justify-center gap-2 rounded-[4px] px-5 text-base font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-tinta text-preto hover:bg-tinta-escura;
+}
+@utility btn-secondary {
+  @apply btn border border-tinta/60 text-texto hover:border-tinta hover:bg-tinta/10;
+}
+@utility btn-ghost {
+  @apply btn h-11 px-3.5 text-base font-medium text-suave hover:bg-superficie-2 hover:text-texto;
+}
+@utility container-site {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+/* Título em gótica de letreiro. Sempre o título inteiro, nunca uma palavra solta. */
+@utility titulo {
+  font-family: var(--font-grenze);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* Título dentro do sistema: a mesma letra do texto, em negrito, para ler sem esforço.
+   A gótica fica para a landing e a tela de entrada. */
+@utility titulo-app {
+  font-family: var(--font-atkinson);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Linha de stencil: tracejado claro, como o decalque na pele */
+@utility linha-stencil {
+  border-bottom: 1.5px dashed rgb(255 255 255 / 0.4);
+}
+
+/* ---- Movimento: só o que comunica algo ---- */
+
+@theme {
+  --ease-saida: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* O stencil se desenhando (único momento orquestrado da landing) */
+@keyframes tracejar {
+  from {
+    stroke-dashoffset: var(--comprimento, 1);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tracar-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes tracar-y {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+/* Resposta a uma ação (abrir menu) */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes brilho {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@utility entrada {
+  animation: surgir 0.2s var(--ease-saida) both;
+}
+
+/* Esqueleto de carregamento */
+@utility esqueleto {
+  background: linear-gradient(90deg, var(--ink-superficie) 0%, var(--ink-superficie-2) 50%, var(--ink-superficie) 100%) 0 0 / 200% 100%;
+  animation: brilho 1.4s linear infinite;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}
