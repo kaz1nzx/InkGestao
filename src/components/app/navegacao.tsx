@@ -19,15 +19,15 @@ export function MenuLateral() {
       <li key={i.href}>
         <Link
           href={i.href}
-          title={i.descricao}
+          title={`${i.rotulo}: ${i.descricao}`}
           aria-current={on ? "page" : undefined}
-          className={`group relative flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-base ${
+          className={`group relative flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-base group-data-[recolhido]/menu:justify-center ${
             on ? "bg-superficie font-semibold text-texto" : "text-suave hover:bg-superficie/60 hover:text-texto"
           }`}
         >
           {on && <span aria-hidden="true" className="absolute top-2 bottom-2 left-0 w-[3px] bg-tinta" />}
           <I className={`size-5 shrink-0 ${on ? "text-tinta-clara" : "text-fraco group-hover:text-suave"}`} strokeWidth={1.75} />
-          {i.rotulo}
+          <span className="group-data-[recolhido]/menu:sr-only">{i.rotulo}</span>
         </Link>
       </li>
     );
