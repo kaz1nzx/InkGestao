@@ -15,11 +15,12 @@ export default function PainelPage() {
   );
 }
 
+// ?de=inicio faz o botão "Voltar" dessas telas trazer a pessoa de volta para cá.
 const ATALHOS = [
-  { href: "/painel/agenda/nova", rotulo: "Marcar sessão", icone: CalendarPlus },
-  { href: "/painel/clientes/novo", rotulo: "Cadastrar cliente", icone: UserPlus },
-  { href: "/painel/orcamentos/novo", rotulo: "Fazer orçamento", icone: FilePlus },
-  { href: "/painel/financeiro#nova-despesa", rotulo: "Lançar despesa", icone: Receipt },
+  { href: "/painel/agenda/nova?de=inicio", rotulo: "Marcar sessão", icone: CalendarPlus },
+  { href: "/painel/clientes/novo?de=inicio", rotulo: "Cadastrar cliente", icone: UserPlus },
+  { href: "/painel/orcamentos/novo?de=inicio", rotulo: "Fazer orçamento", icone: FilePlus },
+  { href: "/painel/financeiro?de=inicio#nova-despesa", rotulo: "Lançar despesa", icone: Receipt },
 ];
 
 async function Conteudo() {
@@ -113,8 +114,8 @@ async function Conteudo() {
     { feito: Boolean(perfil?.nome_estudio && perfil?.meta_mensal), href: "/painel/configuracoes", titulo: "Dados do estúdio e meta do mês", texto: "Nome do estúdio, telefone e quanto você quer faturar." },
     { feito: (totalServicos ?? 0) > 0, href: "/painel/servicos", titulo: "Serviços e preços", texto: "Fine line, fechamento, retoque... com duração e valor." },
     { feito: (totalEquipe ?? 0) > 0, href: "/painel/equipe", titulo: "Quem tatua no estúdio", texto: "Cada tatuador com uma cor na agenda e a comissão." },
-    { feito: (totalClientes ?? 0) > 0, href: "/painel/clientes/novo", titulo: "Primeiro cliente", texto: "Nome e WhatsApp já bastam para começar." },
-    { feito: (totalSessoes ?? 0) > 0, href: "/painel/agenda/nova", titulo: "Primeira sessão na agenda", texto: "Com valor e sinal, para o painel começar a contar." },
+    { feito: (totalClientes ?? 0) > 0, href: "/painel/clientes/novo?de=inicio", titulo: "Primeiro cliente", texto: "Nome e WhatsApp já bastam para começar." },
+    { feito: (totalSessoes ?? 0) > 0, href: "/painel/agenda/nova?de=inicio", titulo: "Primeira sessão na agenda", texto: "Com valor e sinal, para o painel começar a contar." },
   ];
   const feitos = PASSOS.filter((p) => p.feito).length;
 
@@ -230,7 +231,7 @@ async function Conteudo() {
             <div className="flex flex-col items-center px-5 py-14 text-center">
               <p className="titulo-app text-2xl">Agenda livre hoje</p>
               <p className="mt-2 max-w-sm text-suave">Bom dia para desenhar, responder orçamentos ou encaixar alguém.</p>
-              <Link href="/painel/agenda/nova" className="btn-secondary mt-5">
+              <Link href="/painel/agenda/nova?de=inicio" className="btn-secondary mt-5">
                 <CalendarPlus className="size-5" /> Marcar uma sessão
               </Link>
             </div>

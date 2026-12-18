@@ -26,7 +26,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
       <Cabecalho
         titulo="Fazer orçamento"
         descricao="Anote a ideia do cliente e o valor combinado. Quando ele fechar, você transforma em sessão na agenda."
-        voltar={{ href: "/painel/orcamentos", rotulo: "Orçamentos" }}
+        voltar={sp.de === "inicio" ? { href: "/painel", rotulo: "Início" } : { href: "/painel/orcamentos", rotulo: "Orçamentos" }}
       />
       <div className="card p-6">
         {clientes.length === 0 ? (

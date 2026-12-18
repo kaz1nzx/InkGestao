@@ -50,7 +50,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
       <Cabecalho
         titulo="Marcar sessão"
         descricao="Escolha o cliente, o dia e o horário. Valor e sinal são opcionais e podem ser preenchidos depois."
-        voltar={{ href: "/painel/agenda", rotulo: "Agenda" }}
+        voltar={sp.de === "inicio" ? { href: "/painel", rotulo: "Início" } : { href: "/painel/agenda", rotulo: "Agenda" }}
       />
       <div className="card p-6">
         {opcoes.clientes.length === 0 ? (

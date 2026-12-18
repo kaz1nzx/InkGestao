@@ -67,6 +67,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
     <Pagina>
       <Cabecalho
         titulo="Financeiro"
+        voltar={sp.de === "inicio" ? { href: "/painel", rotulo: "Início" } : undefined}
         descricao="Tudo o que entrou e saiu do estúdio no mês. Os pagamentos das sessões entram sozinhos; as despesas você lança aqui."
         acoes={
           <a href={`/painel/financeiro/exportar?mes=${mes}`} className="btn-secondary">
