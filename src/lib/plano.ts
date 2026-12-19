@@ -7,7 +7,8 @@ export type Ciclo = "mensal" | "semestral" | "anual";
 export const WHATSAPP_VENDAS = process.env.NEXT_PUBLIC_WHATSAPP_SUPORTE || "(15) 99665-6570";
 
 export const PLANO_PRO = {
-  testeGratisDias: 14,
+  // O banco precisa do mesmo número: função handle_new_user, que cria a conta com o teste.
+  testeGratisDias: 3,
   garantiaDias: 7,
   ciclos: {
     mensal: { rotulo: "Mensal", meses: 1, total: 79.9, equivalenteMensal: 79.9, economia: 0, desconto: 0 },

@@ -5,6 +5,7 @@ import { hojeSP, sessao, somarDias, type EstadoAcao } from "@/lib/app";
 import { buscarCobranca, criarCliente, criarCobranca, cpfCnpjValido, ErroAsaas, pagamentoAutomaticoAtivo, valorDoPlano } from "@/lib/asaas";
 import { formatarMoeda } from "@/lib/format";
 import { PLANO_PRO, type Ciclo } from "@/lib/plano";
+import { enderecoDoSite } from "@/lib/site";
 import { clienteDeServico } from "@/lib/supabase/servico";
 
 const JA_PAGA = ["CONFIRMED", "RECEIVED"];
@@ -18,15 +19,13 @@ async function novaCobranca(banco: ReturnType<typeof clienteDeServico>, conta: s
   if (erroInsert) throw new Error(erroInsert.message);
 
   try {
-    const naVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-    const site = (process.env.NEXT_PUBLIC_SITE_URL || (naVercel ? `https://${naVercel}` : "")).replace(/\/$/, "");
     const pagamento = await criarCobranca({
       cliente,
       valor,
       vencimento: somarDias(hojeSP(), 3),
       descricao: `inkgestao Plano Pro ${PLANO_PRO.ciclos[plano].rotulo.toLowerCase()} (${formatarMoeda(valor)})`,
       referencia: id,
-      voltarPara: `${site}/painel/assinatura?pago=1`,
+      voltarPara: `${enderecoDoSite()}/painel/assinatura?pago=1`,
     });
     if (!URL_ASAAS.test(pagamento.invoiceUrl)) throw new Error("Endereço de pagamento inesperado.");
     // Sem este código guardado, a pessoa pagaria e o aviso do Asaas não acharia a conta para liberar.

@@ -126,6 +126,7 @@ export type Database = {
       }
       assinaturas: {
         Row: {
+          aviso_vencimento: string | null
           created_at: string
           plano: Database["public"]["Enums"]["plano"]
           tatuador_id: string
@@ -133,6 +134,7 @@ export type Database = {
           valido_ate: string
         }
         Insert: {
+          aviso_vencimento?: string | null
           created_at?: string
           plano: Database["public"]["Enums"]["plano"]
           tatuador_id: string
@@ -472,6 +474,18 @@ export type Database = {
       }
     }
     Functions: {
+      avisos_vencimento_pendentes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          conta_id: string
+          email: string
+          nome: string | null
+          plano: Database["public"]["Enums"]["plano"]
+          valido_ate: string
+          dias: number
+        }[]
+      }
+      marcar_aviso_vencimento: { Args: { p_conta: string; p_valido_ate: string; p_enviado: boolean }; Returns: boolean }
       admin_cancelar: { Args: { p_conta: string; p_devolver?: boolean }; Returns: undefined }
       admin_contas: {
         Args: Record<PropertyKey, never>

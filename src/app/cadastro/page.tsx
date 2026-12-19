@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { cadastrar } from "@/app/auth/actions";
 import { PLANO_PRO } from "@/lib/plano";
@@ -26,6 +27,19 @@ export default function CadastroPage() {
           dica: "Pelo menos 8 caracteres.",
         },
       ]}
+      ajuda={
+        <p className="text-suave">
+          Ao criar a conta, você concorda com os{" "}
+          <Link href="/termos" className="font-medium text-tinta-clara underline underline-offset-4">
+            Termos de uso
+          </Link>{" "}
+          e a{" "}
+          <Link href="/privacidade" className="font-medium text-tinta-clara underline underline-offset-4">
+            Política de privacidade
+          </Link>
+          .
+        </p>
+      }
       rodape={{ texto: "Já tem conta?", link: "/login", rotulo: "Entrar" }}
     />
   );

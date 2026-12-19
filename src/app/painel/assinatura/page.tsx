@@ -43,7 +43,7 @@ const COMPARACAO: { tarefa: string; notas: [Nota, Nota, Nota]; detalhe: [string,
   {
     tarefa: "Anamnese assinada e guardada",
     notas: ["mais-ou-menos", "nao", "sim"],
-    detalhe: ["Papel que molha e se perde", "Não tem", "Assinatura na tela, guardada para sempre"],
+    detalhe: ["Papel que molha e se perde", "Não tem", "Assinatura na tela, guardada na ficha dele"],
   },
   {
     tarefa: "Mandar lembrete e cuidados pelo WhatsApp",
@@ -137,7 +137,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel/ass
                   : `Venceu em ${formatarData(a.valido_ate)}. Seus dados continuam guardados.`}
             </p>
           </div>
-          {/* Com dias extras dados pelo administrador, a conta "X de 14" ficaria negativa. */}
+          {/* Com dias extras dados pelo administrador, a conta "X de 3" ficaria negativa. */}
           {a?.plano === "teste" && ativo && diasRestantes <= PLANO_PRO.testeGratisDias && (
             <div className="w-full max-w-xs">
               <div className="mb-1.5 flex justify-between text-xs text-fraco">

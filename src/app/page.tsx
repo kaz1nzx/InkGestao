@@ -8,8 +8,7 @@ import { PLANO_PRO } from "@/lib/plano";
 
 export const metadata: Metadata = {
   title: "inkgestao | Gestão para estúdios de tatuagem",
-  description:
-    "Orçamento, sinal, anamnese, sessão, comissão e o caixa do mês do seu estúdio de tatuagem. Teste grátis por 14 dias, sem cartão.",
+  description: `Orçamento, sinal, anamnese, sessão, comissão e o caixa do mês do seu estúdio de tatuagem. Teste grátis por ${PLANO_PRO.testeGratisDias} dias, sem cartão.`,
 };
 
 // Um dia no estúdio: cada hora é uma parte do sistema.
@@ -90,7 +89,7 @@ const FAQ = [
   },
   {
     p: "Quem consegue ver os dados dos meus clientes?",
-    r: "Só a sua conta. Cada estúdio enxerga apenas os próprios registros, e a ficha de saúde não pode ser alterada depois de assinada. O tratamento dos dados segue a LGPD.",
+    r: "Só a sua conta. Cada estúdio enxerga apenas os próprios registros, e a ficha de saúde não pode ser alterada depois de assinada. Os detalhes estão na Política de privacidade, no fim desta página.",
   },
 ];
 
@@ -229,6 +228,12 @@ export default function Home() {
             </a>
             <Link href="/login" className="hover:text-texto">
               Entrar
+            </Link>
+            <Link href="/termos" className="hover:text-texto">
+              Termos de uso
+            </Link>
+            <Link href="/privacidade" className="hover:text-texto">
+              Privacidade
             </Link>
           </nav>
           <p>
