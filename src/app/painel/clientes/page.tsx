@@ -30,7 +30,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/painel/client
   if (q) {
     const termo = q.replace(/[%,()]/g, " ").trim();
     const filtros = [`nome.ilike.%${termo}%`, `instagram.ilike.%${termo.replace(/^@/, "")}%`];
-    // Telefone: compara só os dígitos, com ou sem parênteses, espaço e traço ("15996448521" acha "(15) 99665-6570").
+    // Telefone: compara só os dígitos, com ou sem parênteses, espaço e traço ("15996448521" acha "(15) 99644-8521").
     const digitos = q.replace(/\D/g, "");
     if (digitos.length >= 3) filtros.push(`telefone.ilike.%${digitos.split("").join("%")}%`);
     consulta = consulta.or(filtros.join(","));
