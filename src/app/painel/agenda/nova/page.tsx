@@ -39,8 +39,15 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
       valores.orcamento_id = o.id;
       valores.cliente_id = o.cliente_id;
       valores.profissional_id = o.profissional_id;
-      valores.valor_total = Math.round((Number(o.valor_total) / o.sessoes_estimadas) * 100) / 100;
-      valores.valor_sinal = Number(o.valor_sinal);
+      const porSessao = Math.round((Number(o.valor_total) / o.sessoes_estimadas) * 100) / 100;
+      // O sinal é do projeto: só entra na primeira sessão, e nunca maior que o valor dela (o banco recusaria).
+      const { count: jaMarcadas } = await supabase
+        .from("agendamentos")
+        .select("id", { count: "exact", head: true })
+        .eq("orcamento_id", o.id)
+        .neq("status", "cancelado");
+      valores.valor_total = porSessao;
+      valores.valor_sinal = jaMarcadas ? 0 : Math.min(Number(o.valor_sinal), porSessao);
       valores.observacoes = [o.ideia, o.local_corpo, o.tamanho].filter(Boolean).join(", ");
     }
   }

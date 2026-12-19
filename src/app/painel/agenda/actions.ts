@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import {
   contexto,
   ErroCampo,
+  hojeSP,
   localParaISO,
   marcado,
   mensagemErro,
@@ -115,7 +116,7 @@ export async function registrarPagamento(id: string, _: EstadoAcao, fd: FormData
       valor,
       tipo,
       forma: texto(fd, "forma") ?? "pix",
-      pago_em: texto(fd, "pago_em") ?? undefined,
+      pago_em: texto(fd, "pago_em") ?? hojeSP(),
       observacoes: texto(fd, "observacoes"),
     });
     if (error) throw error;

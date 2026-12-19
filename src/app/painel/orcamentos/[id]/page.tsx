@@ -29,7 +29,7 @@ async function Conteudo({ params }: { params: Props["params"] }) {
   const { supabase } = await contexto();
   const { id } = await params;
   const [{ data: o, error: falha }, { data: sessoes }, opcoes] = await Promise.all([
-    supabase.from("orcamentos").select("*, clientes(nome, telefone)").eq("id", id).maybeSingle(),
+    supabase.from("orcamentos").select("*, clientes(nome, telefone), profissionais(nome)").eq("id", id).maybeSingle(),
     supabase
       .from("agendamentos_detalhados")
       .select("id, inicio, status, total_pago")
@@ -40,6 +40,11 @@ async function Conteudo({ params }: { params: Props["params"] }) {
   if (falha) throw new Error(falha.message);
   if (!o) notFound();
 
+  // Tatuador desativado não vem na lista; sem isso, salvar o orçamento apagaria quem vai tatuar.
+  const profissionais =
+    o.profissional_id && !opcoes.profissionais.some((p) => p.id === o.profissional_id)
+      ? [...opcoes.profissionais, { id: o.profissional_id, nome: `${o.profissionais?.nome ?? "Tatuador"} (inativo)` }]
+      : opcoes.profissionais;
   const pago = (sessoes ?? []).reduce((t, s) => t + Number(s.total_pago ?? 0), 0);
   const feitas = (sessoes ?? []).filter((s) => s.status === "concluido").length;
   const nome = o.clientes?.nome?.split(" ")[0] ?? "";
@@ -141,7 +146,7 @@ async function Conteudo({ params }: { params: Props["params"] }) {
         </div>
 
         <Painel titulo="Editar orçamento">
-          <FormOrcamento orcamento={o} clientes={opcoes.clientes} profissionais={opcoes.profissionais} />
+          <FormOrcamento orcamento={o} clientes={opcoes.clientes} profissionais={profissionais} />
           <div className="mt-5 border-t border-borda pt-4">
             <BotaoConfirmar acao={apagarOrcamento.bind(null, id)} pergunta="Apagar este orçamento? Prefira marcar como Perdido para manter o histórico.">
               <Trash2 className="size-4" /> Apagar orçamento

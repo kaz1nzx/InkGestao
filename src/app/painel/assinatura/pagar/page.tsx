@@ -38,7 +38,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
       <Cabecalho
         titulo={`Plano Pro ${ciclo.rotulo.toLowerCase()}`}
         voltar={{ href: "/painel/assinatura", rotulo: "Minha assinatura" }}
-        descricao="Você paga na página segura do Asaas, por Pix ou cartão. Assim que o pagamento é confirmado, o plano é liberado sozinho."
+        descricao="Você paga na página segura do Asaas, por Pix, cartão ou boleto. Assim que o pagamento é confirmado, o plano é liberado sozinho. O boleto pode levar alguns dias."
       />
 
       <Painel>

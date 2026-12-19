@@ -21,7 +21,10 @@ export async function salvarProduto(id: string | null, _: EstadoAcao, fd: FormDa
       const { data, error } = await supabase.from("produtos").insert(dados).select("id").single();
       if (error) throw error;
       if (inicial > 0) {
-        await supabase.from("estoque_movimentos").insert({ produto_id: data.id, tipo: "entrada", quantidade: inicial, observacao: "Estoque inicial" });
+        const { error: erroInicial } = await supabase
+          .from("estoque_movimentos")
+          .insert({ produto_id: data.id, tipo: "entrada", quantidade: inicial, observacao: "Estoque inicial" });
+        if (erroInicial) throw erroInicial;
       }
     }
   } catch (e) {

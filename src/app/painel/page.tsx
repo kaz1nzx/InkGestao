@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarPlus, Check, FilePlus, Receipt, TriangleAlert, UserPlus } from "lucide-react";
-import { agoraMs, contexto, hojeSP, inicioDoDiaISO, limitesDoMes, partesSP, somarDias } from "@/lib/app";
+import { agoraMs, buscarTudo, contexto, hojeSP, inicioDoDiaISO, limitesDoMes, partesSP, somarDias } from "@/lib/app";
 import { COR_STATUS, formatarDataHora, formatarDiaLongo, formatarHora, formatarMoeda, ROTULO_STATUS } from "@/lib/format";
 import { Carregando, Indicador, Pagina, Painel, Status } from "@/components/ui/pagina";
 
@@ -41,7 +41,7 @@ async function Conteudo() {
     { data: aReceber },
     { data: produtos },
     { count: orcamentosNovos },
-    { data: clientes },
+    clientes,
     { count: totalClientes },
     { count: totalServicos },
     { count: totalEquipe },
@@ -74,7 +74,9 @@ async function Conteudo() {
     supabase.from("agendamentos_detalhados").select("saldo_devedor").eq("status", "concluido").gt("saldo_devedor", 0),
     supabase.from("produtos").select("nome, quantidade, estoque_minimo").eq("ativo", true),
     supabase.from("orcamentos").select("id", { count: "exact", head: true }).in("status", ["novo", "analise"]),
-    supabase.from("clientes").select("id, nome, data_nascimento").not("data_nascimento", "is", null),
+    buscarTudo((ini, fim) =>
+      supabase.from("clientes").select("id, nome, data_nascimento").not("data_nascimento", "is", null).order("id").range(ini, fim),
+    ),
     supabase.from("clientes").select("id", { count: "exact", head: true }),
     supabase.from("servicos").select("id", { count: "exact", head: true }),
     supabase.from("profissionais").select("id", { count: "exact", head: true }),
@@ -94,7 +96,7 @@ async function Conteudo() {
   const estoqueBaixo = (produtos ?? []).filter((p) => Number(p.estoque_minimo) > 0 && Number(p.quantidade) <= Number(p.estoque_minimo));
   const semSinal = (proximos ?? []).filter((s) => s.status === "agendado" && Number(s.valor_sinal) > 0 && !s.sinal_quitado);
   const mesDia = hoje.slice(5);
-  const aniversarioHoje = (clientes ?? []).filter((c) => c.data_nascimento?.slice(5) === mesDia);
+  const aniversarioHoje = clientes.filter((c) => c.data_nascimento?.slice(5) === mesDia);
 
   const alertas = [
     semSinal.length > 0 && { href: "/painel/agenda", texto: `${semSinal.length} ${semSinal.length === 1 ? "sessão" : "sessões"} nos próximos 7 dias sem sinal pago` },
@@ -104,8 +106,10 @@ async function Conteudo() {
     ...aniversarioHoje.map((c) => ({ href: `/painel/clientes/${c.id}`, texto: `${c.nome} faz aniversário hoje` })),
   ].filter(Boolean) as { href: string; texto: string }[];
 
-  const diasTeste =
-    assinatura?.plano === "teste" ? Math.max(Math.ceil((new Date(assinatura.valido_ate).getTime() - agoraMs()) / 86_400_000), 0) : null;
+  const diasPlano = assinatura ? Math.max(Math.ceil((new Date(assinatura.valido_ate).getTime() - agoraMs()) / 86_400_000), 0) : null;
+  const diasTeste = assinatura?.plano === "teste" ? diasPlano : null;
+  // O plano pago não renova sozinho: sem este aviso, a pessoa perderia o acesso de surpresa.
+  const vencendo = assinatura && assinatura.plano !== "teste" && diasPlano !== null && diasPlano <= 5 ? diasPlano : null;
   const primeiroNome = perfil?.nome?.trim().split(/\s+/)[0];
   const hora = Number(partesSP(new Date(agoraMs())).hour);
   const saudacao = hora >= 5 && hora < 12 ? "Bom dia" : hora >= 12 && hora < 18 ? "Boa tarde" : "Boa noite";
@@ -131,6 +135,18 @@ async function Conteudo() {
             Teste grátis: <strong>{diasTeste} {diasTeste === 1 ? "dia restante" : "dias restantes"}</strong>, com tudo liberado.
           </span>
           <span className="text-tinta-clara underline underline-offset-4">Ver planos</span>
+        </Link>
+      )}
+
+      {vencendo !== null && (
+        <Link
+          href="/painel/assinatura"
+          className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-card border border-alerta/60 px-5 py-3 hover:border-alerta"
+        >
+          <span>
+            Seu plano vence em <strong>{vencendo} {vencendo === 1 ? "dia" : "dias"}</strong>. Renove para não perder o acesso. Os dias que faltam são somados.
+          </span>
+          <span className="text-tinta-clara underline underline-offset-4">Renovar o plano</span>
         </Link>
       )}
 
@@ -279,7 +295,7 @@ async function Conteudo() {
       <section aria-labelledby="resumo-mes" className="mt-10">
         <h2 id="resumo-mes" className="titulo-app mb-5 text-2xl">Dinheiro deste mês</h2>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-5">
-        <Indicador rotulo="Faturamento do mês" valor={formatarMoeda(faturamento)} detalhe={`${concluidasMes?.length ?? 0} sessões concluídas`} />
+        <Indicador rotulo="Faturamento do mês" valor={formatarMoeda(faturamento)} detalhe={concluidasMes?.length === 1 ? "1 sessão concluída" : `${concluidasMes?.length ?? 0} sessões concluídas`} />
         <Indicador rotulo="Recebido" valor={formatarMoeda(recebido)} detalhe={`${formatarMoeda(sinais)} em sinais`} />
         <Indicador rotulo="A receber" valor={formatarMoeda(emAberto)} detalhe="De sessões já feitas" />
         <Indicador rotulo="Despesas" valor={formatarMoeda(despesas)} detalhe="Contas do estúdio no mês" />

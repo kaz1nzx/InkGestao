@@ -15,6 +15,8 @@ export default function ClientesPage(props: PageProps<"/painel/clientes">) {
   );
 }
 
+const MAXIMO = 200; // clientes mostrados de uma vez
+
 async function Lista({ searchParams }: { searchParams: PageProps<"/painel/clientes">["searchParams"] }) {
   const { supabase } = await contexto();
   const sp = await searchParams;
@@ -22,9 +24,9 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/painel/client
 
   let consulta = supabase
     .from("clientes")
-    .select("id, nome, telefone, instagram, data_nascimento, created_at")
+    .select("id, nome, telefone, instagram, data_nascimento, created_at", { count: "exact" })
     .order("nome")
-    .limit(200);
+    .limit(MAXIMO);
   if (q) {
     const termo = q.replace(/[%,()]/g, " ").trim();
     const filtros = [`nome.ilike.%${termo}%`, `instagram.ilike.%${termo.replace(/^@/, "")}%`];
@@ -33,7 +35,8 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/painel/client
     if (digitos.length >= 3) filtros.push(`telefone.ilike.%${digitos.split("").join("%")}%`);
     consulta = consulta.or(filtros.join(","));
   }
-  const { data: clientes } = await consulta;
+  const { data: clientes, count } = await consulta;
+  const total = count ?? 0;
 
   // Aniversariantes do mês (pela data de nascimento)
   const mesAtual = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }).slice(5, 7);
@@ -45,7 +48,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/painel/client
     <Pagina>
       <Cabecalho
         titulo="Clientes"
-        descricao={`${clientes?.length ?? 0} ${q ? "encontrados" : "cadastrados"}`}
+        descricao={`${total} ${q ? "encontrado" : "cadastrado"}${total === 1 ? "" : "s"}`}
         acoes={
           <Link href="/painel/clientes/novo" className="btn-primary">
             <Plus className="size-5" /> Cadastrar cliente
@@ -97,6 +100,9 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/painel/client
           texto={q ? `Nada com "${q}". Confira a grafia ou busque pelo telefone.` : "Cadastre seus clientes para montar o histórico de cada um."}
           acao={!q && <Link href="/painel/clientes/novo" className="btn-primary">Cadastrar o primeiro</Link>}
         />
+      )}
+      {total > MAXIMO && (
+        <p className="mt-4 text-suave">Mostrando os primeiros {MAXIMO}, em ordem alfabética. Para achar os outros, use a busca.</p>
       )}
     </Pagina>
   );

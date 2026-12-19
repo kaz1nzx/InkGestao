@@ -35,7 +35,7 @@ function CamposProduto({ p }: { p?: Tables<"produtos"> }) {
       </Grade>
       <Grade colunas={p ? 2 : 3}>
         {!p && <Campo label="Quantidade atual" name="quantidade" inputMode="decimal" placeholder="0" />}
-        <Campo label="Estoque mínimo" name="estoque_minimo" inputMode="decimal" defaultValue={p?.estoque_minimo || undefined} placeholder="0" dica="Abaixo disso, avisa para repor." />
+        <Campo label="Estoque mínimo" name="estoque_minimo" inputMode="decimal" defaultValue={p?.estoque_minimo ? String(p.estoque_minimo).replace(".", ",") : undefined} placeholder="0" dica="Abaixo disso, avisa para repor." />
         <CampoMoeda label="Custo unitário" name="custo_unitario" defaultValue={p?.custo_unitario} />
       </Grade>
     </>

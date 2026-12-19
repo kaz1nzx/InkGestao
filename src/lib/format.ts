@@ -25,6 +25,18 @@ export const formatarMesAno = (d: string) => {
 };
 
 /**
+ * Número digitado por brasileiro: "1.500", "1.500,00", "1500,5", "1500.50" e "R$ 80".
+ * Ponto seguido de grupos de 3 dígitos é milhar ("1.500" é mil e quinhentos, não um e meio).
+ * Devolve NaN quando não é um número.
+ */
+export function lerNumero(digitado: string): number {
+  const s = digitado.replace(/R\$|\s/g, "");
+  if (!s) return NaN;
+  if (s.includes(",")) return Number(s.replace(/\./g, "").replace(",", "."));
+  return Number(/^-?\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, "") : s);
+}
+
+/**
  * Telefone no formato brasileiro: (15) 99999-9999 para celular, (15) 3333-4444 para fixo.
  * Funciona com o número pela metade (enquanto a pessoa digita) e tira o +55 de quem colar com DDI.
  */

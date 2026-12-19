@@ -74,7 +74,7 @@ const FAQ = [
   },
   {
     p: "Quais formas de pagamento são aceitas?",
-    r: "Pix e cartão de crédito. O mensal é cobrado todo mês. Semestral e anual são pagos de uma vez.",
+    r: "Pix, cartão e boleto. No mensal você paga a cada mês, sem cobrança automática. Semestral e anual são pagos de uma vez.",
   },
   {
     p: "Posso cancelar quando quiser?",

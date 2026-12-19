@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { contexto, hojeSP, inicioDoDiaISO, partesSP, somarDias } from "@/lib/app";
+import { buscarTudo, contexto, hojeSP, inicioDoDiaISO, partesSP, somarDias } from "@/lib/app";
 import { formatarData, formatarMoeda, linkWhatsApp } from "@/lib/format";
 import { Cabecalho, Carregando, Indicador, Pagina, Painel } from "@/components/ui/pagina";
 
@@ -55,21 +55,26 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
   const deISO = inicioDoDiaISO(de);
   const ateISO = inicioDoDiaISO(somarDias(hoje, 1));
 
-  const [{ data: porServico }, { data: ranking }, { data: semRetorno }, { data: sessoes }, { count: novos }, { data: orcs }] =
+  const [{ data: porServico }, { data: ranking }, { data: semRetorno }, lista, { count: novos }, { data: orcs }] =
     await Promise.all([
       supabase.rpc("faturamento_por_servico", { p_de: deISO, p_ate: ateISO }),
       supabase.rpc("ranking_clientes", { p_de: deISO, p_ate: ateISO, p_limite: 8 }),
       supabase.rpc("clientes_sem_retorno", { p_dias: 90 }),
-      supabase
-        .from("agendamentos_detalhados")
-        .select("status, inicio, valor_total, profissional_nome")
-        .gte("inicio", deISO)
-        .lt("inicio", ateISO),
+      buscarTudo((ini, fim) =>
+        supabase
+          .from("agendamentos_detalhados")
+          .select("status, inicio, valor_total, profissional_nome")
+          .gte("inicio", deISO)
+          .lt("inicio", ateISO)
+          .order("inicio")
+          .order("id")
+          .range(ini, fim),
+      ),
       supabase.from("clientes").select("id", { count: "exact", head: true }).gte("created_at", deISO),
       supabase.from("orcamentos").select("status").gte("created_at", deISO),
     ]);
 
-  const lista = sessoes ?? [];
+  const qtd = (n: number) => `${n} ${n === 1 ? "sessão" : "sessões"}`;
   const concluidas = lista.filter((s) => s.status === "concluido");
   const faturamento = concluidas.reduce((t, s) => t + Number(s.valor_total), 0);
   const faltas = lista.filter((s) => s.status === "faltou").length;
@@ -90,7 +95,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
       return acc;
     }, {}),
   )
-    .map(([rotulo, v]) => ({ rotulo, valor: v.valor, detalhe: `${v.n} sessões` }))
+    .map(([rotulo, v]) => ({ rotulo, valor: v.valor, detalhe: qtd(v.n) }))
     .sort((a, b) => b.valor - a.valor);
 
   const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -106,8 +111,6 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
     .map(([h, n]) => ({ rotulo: `${h}h`, valor: n }));
-
-  const qtd = (n: number) => `${n} ${n === 1 ? "sessão" : "sessões"}`;
 
   return (
     <Pagina>
@@ -131,9 +134,9 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
       />
 
       <div className="mb-8 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-5">
-        <Indicador rotulo="Faturamento" valor={formatarMoeda(faturamento)} detalhe={qtd(concluidas.length) + " concluídas"} />
+        <Indicador rotulo="Faturamento" valor={formatarMoeda(faturamento)} detalhe={`${qtd(concluidas.length)} ${concluidas.length === 1 ? "concluída" : "concluídas"}`} />
         <Indicador rotulo="Ticket médio" valor={formatarMoeda(concluidas.length ? faturamento / concluidas.length : 0)} />
-        <Indicador rotulo="Faltas e cancelamentos" valor={`${taxaFalta}%`} detalhe={`${faltas} faltas e ${canceladas} cancelamentos`} />
+        <Indicador rotulo="Faltas e cancelamentos" valor={`${taxaFalta}%`} detalhe={`${faltas} ${faltas === 1 ? "falta" : "faltas"} e ${canceladas} ${canceladas === 1 ? "cancelamento" : "cancelamentos"}`} />
         <Indicador rotulo="Conversão de orçamentos" valor={`${conversao}%`} detalhe={`${fechados} de ${orcamentos.length} fechados`} />
         <Indicador rotulo="Clientes novos" valor={String(novos ?? 0)} />
       </div>

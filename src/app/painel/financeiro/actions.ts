@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { contexto, ErroCampo, marcado, mensagemErro, numero, texto, textoObrigatorio, type EstadoAcao } from "@/lib/app";
+import { contexto, ErroCampo, hojeSP, marcado, mensagemErro, numero, texto, textoObrigatorio, type EstadoAcao } from "@/lib/app";
 
 export async function lancarDespesa(_: EstadoAcao, fd: FormData): Promise<EstadoAcao> {
   const { supabase } = await contexto();
@@ -12,7 +12,7 @@ export async function lancarDespesa(_: EstadoAcao, fd: FormData): Promise<Estado
       descricao: textoObrigatorio(fd, "descricao", "a descrição"),
       categoria: texto(fd, "categoria") ?? "outros",
       valor,
-      data: texto(fd, "data") ?? undefined,
+      data: texto(fd, "data") ?? hojeSP(),
       paga: marcado(fd, "paga"),
       observacoes: texto(fd, "observacoes"),
     });

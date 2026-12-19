@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { admin } from "@/lib/admin";
-import { formatarData } from "@/lib/format";
+import { formatarData, lerNumero } from "@/lib/format";
 import { PLANO_PRO, type Ciclo } from "@/lib/plano";
 import type { EstadoAcao } from "@/lib/app";
 
@@ -25,7 +25,7 @@ function atualizar() {
 function lerValor(fd: FormData): number | null {
   const bruto = String(fd.get("valor") ?? "").trim();
   if (!bruto) return null;
-  const n = Number(bruto.includes(",") ? bruto.replace(/\./g, "").replace(",", ".") : bruto);
+  const n = lerNumero(bruto);
   return Number.isFinite(n) && n >= 0 ? n : NaN;
 }
 

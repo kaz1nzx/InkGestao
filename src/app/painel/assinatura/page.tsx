@@ -137,7 +137,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel/ass
                   : `Venceu em ${formatarData(a.valido_ate)}. Seus dados continuam guardados.`}
             </p>
           </div>
-          {a?.plano === "teste" && ativo && (
+          {/* Com dias extras dados pelo administrador, a conta "X de 14" ficaria negativa. */}
+          {a?.plano === "teste" && ativo && diasRestantes <= PLANO_PRO.testeGratisDias && (
             <div className="w-full max-w-xs">
               <div className="mb-1.5 flex justify-between text-xs text-fraco">
                 <span>Teste grátis</span>
@@ -189,7 +190,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel/ass
               </p>
               <p className="mt-2 min-h-12 text-suave">
                 {c.meses === 1
-                  ? "Cobrado todo mês, sem fidelidade."
+                  ? "Você paga mês a mês, sem fidelidade."
                   : `${formatarMoeda(c.total)} a cada ${c.meses} meses. Você economiza ${formatarMoeda(c.economia)}.`}
               </p>
 
@@ -225,7 +226,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel/ass
                 )}
                 {pagarNoSite ? (
                   <p className="mt-2 text-center text-sm text-fraco">
-                    Pix ou cartão.{" "}
+                    Pix, cartão ou boleto.{" "}
                     {link && (
                       <a href={link} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-texto">
                         Prefiro combinar pelo WhatsApp
@@ -243,7 +244,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel/ass
 
       <p className="mt-6 max-w-3xl text-suave">
         {pagarNoSite
-          ? "Ao tocar em Assinar Pro, você paga por Pix ou cartão e o plano é liberado sozinho, assim que o pagamento é confirmado."
+          ? "Ao tocar em Assinar Pro, você paga por Pix, cartão ou boleto e o plano é liberado sozinho, assim que o pagamento é confirmado. Não há cobrança automática: antes de vencer, você decide se renova."
           : "Ao tocar em Assinar Pro, o WhatsApp abre com a mensagem pronta. A gente combina o pagamento por Pix ou cartão e libera o plano assim que o pagamento cair."}{" "}
         Seus dados continuam todos aqui. Na primeira compra você tem {PLANO_PRO.garantiaDias} dias para pedir o dinheiro de volta.
       </p>

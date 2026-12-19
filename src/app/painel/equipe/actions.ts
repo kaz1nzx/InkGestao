@@ -29,7 +29,7 @@ export async function salvarProfissional(id: string | null, _: EstadoAcao, fd: F
 
 export async function apagarProfissional(id: string) {
   const { supabase } = await contexto();
-  // Sessões antigas mantêm o registro (profissional_id vira nulo); acertos são apagados junto.
+  // Sessões antigas mantêm o registro (profissional_id vira nulo). Os acertos somem, mas a despesa já paga fica.
   await supabase.from("profissionais").delete().eq("id", id);
   revalidatePath("/painel", "layout");
   redirect("/painel/equipe");

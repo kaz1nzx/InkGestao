@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { lerNumero } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 /** Sessão da pessoa logada. Redireciona para o login se não houver. */
@@ -37,13 +38,12 @@ export function textoObrigatorio(fd: FormData, campo: string, rotulo: string): s
   return v;
 }
 
-/** Aceita "1.234,56", "1234,56" e "1234.56". */
+/** Aceita "1.234,56", "1.234", "1234,56" e "1234.56". */
 export function numero(fd: FormData, campo: string, padrao = 0): number {
   const bruto = String(fd.get(campo) ?? "").trim();
   if (!bruto) return padrao;
-  const normal = bruto.includes(",") ? bruto.replace(/\./g, "").replace(",", ".") : bruto;
-  const n = Number(normal);
-  if (!Number.isFinite(n)) throw new ErroCampo(`Valor inválido em "${campo}".`);
+  const n = lerNumero(bruto);
+  if (!Number.isFinite(n)) throw new ErroCampo(`"${bruto}" não é um número válido. Use, por exemplo, 150 ou 150,50.`);
   return n;
 }
 
@@ -61,12 +61,30 @@ export function mensagemErro(e: unknown): string {
   console.error("[inkgestao] falha ao salvar:", msg);
   if (msg.includes("permission denied")) return "O banco recusou a gravação por falta de permissão. Avise o suporte.";
   if (msg.includes("row-level security")) return "Sem permissão para essa ação. Confira se o seu plano está ativo.";
+  if (msg.includes("agendamentos_check1") || msg.includes("orcamentos_check")) return "O sinal não pode ser maior que o valor total.";
   if (msg.includes("agendamentos_check")) return "O horário de término precisa ser depois do início.";
   if (msg.includes("valor_sinal")) return "O sinal não pode ser maior que o valor total.";
   if (msg.includes("violates foreign key") && msg.includes("delete")) return "Não dá para apagar: existem registros ligados a este item.";
   if (msg.includes("violates foreign key")) return "Este item está ligado a outros registros e não pode ser removido.";
   if (msg.includes("check constraint")) return "Algum valor está fora do permitido. Confira os campos.";
   return "Não foi possível salvar. Tente de novo.";
+}
+
+/**
+ * Lê todas as linhas de uma consulta. O banco entrega no máximo 1000 por vez e corta o resto sem avisar,
+ * o que deixaria somas e listas incompletas em estúdio grande. A consulta precisa de uma ordem fixa.
+ */
+export async function buscarTudo<T>(
+  pagina: (ini: number, fim: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const POR_VEZ = 1000;
+  const tudo: T[] = [];
+  for (let ini = 0; ; ini += POR_VEZ) {
+    const { data, error } = await pagina(ini, ini + POR_VEZ - 1);
+    if (error) throw new Error(error.message);
+    tudo.push(...(data ?? []));
+    if (!data || data.length < POR_VEZ) return tudo;
+  }
 }
 
 // ---------- datas (o estúdio opera no horário de Brasília) ----------

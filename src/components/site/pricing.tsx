@@ -46,7 +46,7 @@ export function Pricing() {
             </p>
             <p className="mt-2 min-h-[3rem] text-suave">
               {c.meses === 1
-                ? "Cobrado todo mês, sem fidelidade."
+                ? "Você paga mês a mês, sem fidelidade."
                 : `${formatarMoeda(c.total)} pagos a cada ${c.meses} meses. ${c.desconto}% a menos que o mensal, ${formatarMoeda(c.economia)} de economia.`}
             </p>
           </div>
@@ -55,7 +55,7 @@ export function Pricing() {
             Começar teste grátis
           </Link>
           <p className="mt-3 text-sm text-suave">
-            {PLANO_PRO.testeGratisDias} dias com tudo liberado, sem cartão. Depois, Pix ou cartão. Na primeira compra você
+            {PLANO_PRO.testeGratisDias} dias com tudo liberado, sem cartão. Depois, Pix, cartão ou boleto. Na primeira compra você
             tem {PLANO_PRO.garantiaDias} dias para pedir o dinheiro de volta.
           </p>
         </div>

@@ -30,15 +30,16 @@ export class ErroAsaas extends Error {
   }
 }
 
-async function chamar<T>(caminho: string, corpo: Record<string, unknown>): Promise<T> {
+/** Com corpo, cria (POST); sem corpo, só consulta (GET). */
+async function chamar<T>(caminho: string, corpo?: Record<string, unknown>): Promise<T> {
   const r = await fetch(`${BASE()}${caminho}`, {
-    method: "POST",
+    method: corpo ? "POST" : "GET",
     headers: {
       "Content-Type": "application/json",
       access_token: process.env.ASAAS_API_KEY!,
       "User-Agent": "inkgestao",
     },
-    body: JSON.stringify(corpo),
+    body: corpo && JSON.stringify(corpo),
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });
@@ -82,7 +83,7 @@ export async function criarCobranca(d: {
 }) {
   const base = {
     customer: d.cliente,
-    billingType: "UNDEFINED", // a pessoa escolhe Pix ou cartão na página do Asaas
+    billingType: "UNDEFINED", // a pessoa escolhe Pix, cartão ou boleto na página do Asaas
     value: d.valor,
     dueDate: d.vencimento,
     description: d.descricao,
@@ -98,6 +99,13 @@ export async function criarCobranca(d: {
     }
   }
   return chamar<Cobranca>("/payments", base);
+}
+
+/** Situação de uma cobrança que já existe no Asaas. */
+export function buscarCobranca(id: string) {
+  return chamar<{ id: string; status: string; value: number; dueDate: string; customer: string; invoiceUrl: string; deleted?: boolean }>(
+    `/payments/${encodeURIComponent(id)}`,
+  );
 }
 
 /** CPF (11 dígitos) ou CNPJ (14) com dígitos verificadores corretos. */

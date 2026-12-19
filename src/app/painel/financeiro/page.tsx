@@ -119,7 +119,7 @@ async function Conteudo({ searchParams }: { searchParams: Props["searchParams"] 
             </tbody>
           </table>
           <p className="mt-3 text-xs text-fraco">
-            {concluidas?.length ?? 0} sessões concluídas, ticket médio {formatarMoeda(ticket)}
+            {concluidas?.length === 1 ? "1 sessão concluída" : `${concluidas?.length ?? 0} sessões concluídas`}, ticket médio {formatarMoeda(ticket)}
           </p>
         </Painel>
 

@@ -101,14 +101,14 @@ export function FormSessao({
 
       <Grade colunas={3}>
         <Campo label="Data" name="data" type="date" required defaultValue={valores.data} />
-        <Campo label="Início" name="hora" type="time" required step="900" defaultValue={valores.hora} />
+        <Campo label="Início" name="hora" type="time" required step="300" defaultValue={valores.hora} />
         <Campo
           key={`d${padrao.versao}`}
           label="Duração (min)"
           name="duracao"
           type="number"
-          min={15}
-          step="15"
+          min={5}
+          step="5"
           defaultValue={padrao.duracao}
           placeholder="60"
         />
