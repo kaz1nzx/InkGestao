@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { hojeSP, sessao, somarDias, type EstadoAcao } from "@/lib/app";
-import { criarCliente, criarCobranca, cpfCnpjValido, pagamentoAutomaticoAtivo, valorDoPlano } from "@/lib/asaas";
+import { criarCliente, criarCobranca, cpfCnpjValido, ErroAsaas, pagamentoAutomaticoAtivo, valorDoPlano } from "@/lib/asaas";
 import { formatarMoeda } from "@/lib/format";
 import { PLANO_PRO, type Ciclo } from "@/lib/plano";
 import { clienteDeServico } from "@/lib/supabase/servico";
@@ -66,7 +66,9 @@ export async function pagarPlano(plano: Ciclo, _: EstadoAcao, fd: FormData): Pro
     }
   } catch (e) {
     console.error("[inkgestao asaas] pagarPlano:", e instanceof Error ? e.message : e);
-    return { erro: "Não foi possível gerar o pagamento agora. Tente de novo em instantes ou fale pelo WhatsApp." };
+    // O Asaas explica o motivo em português (ex.: CPF inválido, telefone inválido); isso ajuda a pessoa a corrigir.
+    const motivo = e instanceof ErroAsaas ? ` Motivo informado pelo Asaas: ${e.message}` : "";
+    return { erro: `Não foi possível gerar o pagamento agora.${motivo} Tente de novo em instantes ou fale pelo WhatsApp.` };
   }
 
   redirect(urlPagamento);

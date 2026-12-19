@@ -15,7 +15,8 @@ export function pagamentoAutomaticoAtivo() {
  * Lembre de apagar a variável depois do teste.
  */
 export function valorDoPlano(plano: string, precoNormal: number) {
-  const teste = Number(process.env.ASAAS_VALOR_TESTE);
+  // aceita 5, 5.00 e 5,00 (e ignora "R$" e espaços)
+  const teste = Number((process.env.ASAAS_VALOR_TESTE ?? "").replace(/[^\d.,]/g, "").replace(",", "."));
   const testando = plano === "mensal" && Number.isFinite(teste) && teste >= 1 && teste < precoNormal;
   return { valor: testando ? Math.round(teste * 100) / 100 : precoNormal, testando };
 }
