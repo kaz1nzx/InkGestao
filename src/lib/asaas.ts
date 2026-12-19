@@ -50,15 +50,26 @@ async function chamar<T>(caminho: string, corpo: Record<string, unknown>): Promi
   return json as T;
 }
 
-export function criarCliente(d: { nome: string; email: string; cpfCnpj: string; telefone?: string | null; referencia: string }) {
-  return chamar<{ id: string }>("/customers", {
-    name: d.nome,
-    email: d.email,
-    cpfCnpj: d.cpfCnpj,
-    mobilePhone: d.telefone?.replace(/\D/g, "") || undefined,
-    externalReference: d.referencia,
-    notificationDisabled: true,
-  });
+/** Celular brasileiro de verdade: DDD de 11 a 99, nove na frente e 11 dígitos. Senão o Asaas recusa o cliente. */
+function celularValido(tel?: string | null) {
+  let d = (tel ?? "").replace(/\D/g, "");
+  if (d.length === 13 && d.startsWith("55")) d = d.slice(2);
+  if (!/^[1-9]\d9\d{8}$/.test(d) || /^(\d)\1+$/.test(d.slice(2))) return null;
+  return d;
+}
+
+export async function criarCliente(d: { nome: string; email: string; cpfCnpj: string; telefone?: string | null; referencia: string }) {
+  const base = { name: d.nome, email: d.email, cpfCnpj: d.cpfCnpj, externalReference: d.referencia, notificationDisabled: true };
+  const celular = celularValido(d.telefone);
+  if (celular) {
+    try {
+      return await chamar<{ id: string }>("/customers", { ...base, mobilePhone: celular });
+    } catch (e) {
+      // O telefone é opcional: se foi só ele que o Asaas recusou, cria o cliente sem ele.
+      if (!(e instanceof ErroAsaas) || e.status !== 400 || !/celular|telefone/i.test(e.message)) throw e;
+    }
+  }
+  return chamar<{ id: string }>("/customers", base);
 }
 
 export async function criarCobranca(d: {
