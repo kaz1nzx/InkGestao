@@ -1,10 +1,12 @@
 // Fonte única dos preços do Plano Pro (briefing: dados/planos.json).
 // Qualquer mudança de preço acontece aqui.
 
+import { EMPRESA } from "@/lib/empresa";
+
 export type Ciclo = "mensal" | "semestral" | "anual";
 
-/** WhatsApp de vendas: os botões "Assinar Pro" levam para cá. A variável de ambiente, se existir, tem prioridade. */
-export const WHATSAPP_VENDAS = process.env.NEXT_PUBLIC_WHATSAPP_SUPORTE || "(15) 99665-6570";
+/** WhatsApp de vendas e suporte, usado em todos os botões do site. O número fica em empresa.ts. */
+export const WHATSAPP_VENDAS = EMPRESA.whatsapp;
 
 export const PLANO_PRO = {
   // O banco precisa do mesmo número: função handle_new_user, que cria a conta com o teste.
